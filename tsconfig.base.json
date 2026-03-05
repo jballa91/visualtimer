@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@visualtimer/shared": ["packages/shared/src/index.ts"],
+      "@visualtimer/shared/*": ["packages/shared/src/*"]
+    }
+  }
+}

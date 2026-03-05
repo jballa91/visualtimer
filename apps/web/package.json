@@ -1,0 +1,27 @@
+{
+  "name": "@visualtimer/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "check:node": "node ../../scripts/check-node.cjs",
+    "predev": "npm run check:node",
+    "prebuild": "npm run check:node",
+    "prestart": "npm run check:node",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@visualtimer/shared": "0.1.0",
+    "next": "^15.1.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "styled-jsx": "^5.1.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2"
+  }
+}

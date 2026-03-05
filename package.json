@@ -1,0 +1,34 @@
+{
+  "name": "visualtimer",
+  "private": true,
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "overrides": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "scripts": {
+    "check:node": "node ./scripts/check-node.cjs",
+    "predev": "npm run check:node",
+    "prebuild": "npm run check:node",
+    "dev": "concurrently \"npm:dev:web\" \"npm:dev:mobile\" \"npm:dev:api\"",
+    "dev:web": "npm run dev --workspace @visualtimer/web",
+    "dev:mobile": "npm --prefix apps/mobile run dev -- --tunnel --go",
+    "dev:api": "npm run dev --workspace @visualtimer/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "dependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "typescript": "~5.9.2"
+  }
+}

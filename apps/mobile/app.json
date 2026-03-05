@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Visual Timer",
+    "slug": "visualtimer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.james.visualtimer"
+    },
+    "android": {
+      "package": "com.james.visualtimer"
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
