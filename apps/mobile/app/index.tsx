@@ -273,6 +273,7 @@ export default function HomeScreen() {
   const [visualMode, setVisualMode] = useState<TimerVisualMode>("linear");
   const [showSettings, setShowSettings] = useState(false);
   const [showAddPresetForm, setShowAddPresetForm] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [newLabel, setNewLabel] = useState("");
   const [newHours, setNewHours] = useState("0");
   const [newMinutes, setNewMinutes] = useState("5");
@@ -646,10 +647,12 @@ export default function HomeScreen() {
 
   const timerSize = useMemo(
     () =>
-      Math.round(
-        Math.min(220, Math.max(150, Math.min(width - 40, height * 0.34))),
-      ),
-    [height, width],
+      isFullscreen
+        ? Math.round(Math.min(400, Math.max(250, Math.min(width - 40, height * 0.5))))
+        : Math.round(
+            Math.min(220, Math.max(150, Math.min(width - 40, height * 0.34))),
+          ),
+    [height, width, isFullscreen],
   );
   const nonLinearTimerSize = useMemo(
     () => Math.round(timerSize * 1.1),
@@ -1126,22 +1129,52 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.rootBackground}>
-      <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+      <SafeAreaView
+        style={[
+          styles.container,
+          isFullscreen && {justifyContent: "space-between"},
+        ]}
+        edges={["top", "left", "right"]}
+      >
         <View style={styles.topSection}>
-          <View style={[styles.topSectionContent, {gap: sectionGap}]}>
-            <View style={styles.headerRow}>
-              <Text numberOfLines={1} style={styles.title}>
-                Visual Timer
-              </Text>
+          <View
+            style={[
+              styles.topSectionContent,
+              {gap: isFullscreen ? Math.max(sectionGap, 40) : sectionGap},
+            ]}
+          >
+            <View
+              style={[
+                styles.headerRow,
+                isFullscreen && {justifyContent: "flex-end"},
+              ]}
+            >
+              {!isFullscreen && (
+                <Text numberOfLines={1} style={styles.title}>
+                  Visual Timer
+                </Text>
+              )}
+              <Pressable
+                style={styles.fullscreenBtn}
+                onPress={() => setIsFullscreen((current) => !current)}
+              >
+                <MaterialIcons
+                  name={isFullscreen ? "fullscreen-exit" : "fullscreen"}
+                  size={28}
+                  color="#fff"
+                />
+              </Pressable>
             </View>
 
             <View style={styles.timeBlock}>
               <Text style={[styles.time, {fontSize: timeFontSize}]}>
                 {formatSeconds(timer.remainingSeconds)}
               </Text>
-              <Text style={styles.selectedTimerName} numberOfLines={1}>
-                {getPresetDisplayName(preset.label)}
-              </Text>
+              {!isFullscreen && (
+                <Text style={styles.selectedTimerName} numberOfLines={1}>
+                  {getPresetDisplayName(preset.label)}
+                </Text>
+              )}
             </View>
 
             {visualMode === "linear" ? (
@@ -1196,9 +1229,9 @@ export default function HomeScreen() {
           style={[
             styles.bottomSection,
             {
-              marginTop: visualizerControlsGap,
+              marginTop: isFullscreen ? 0 : visualizerControlsGap,
               paddingBottom: insets.bottom,
-              flex: 1,
+              flex: isFullscreen ? 0 : 1,
             },
           ]}
         >
@@ -1286,7 +1319,7 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          {showAddPresetForm ? (
+          {!isFullscreen && showAddPresetForm ? (
             <View style={styles.colorPanel}>
               <View style={styles.colorRow}>
                 <Text style={styles.colorLabel}>Name</Text>
@@ -1438,42 +1471,44 @@ export default function HomeScreen() {
             </View>
           ) : null}
 
-          <View
-            style={[
-              styles.presetPanel,
-              {
-                height: presetPanelHeight,
-                maxHeight: presetPanelMaxHeight,
-              },
-            ]}
-          >
-            {showSettings ? (
-              <SettingsPanel
-                preset={preset}
-                fillBehavior={fillBehavior}
-                onUpdatePreset={updateSelectedPreset}
-                onOpenDurationPicker={() =>
-                  openDurationPicker("presetWarning", preset.warningSeconds)
-                }
-                onOpenColorPicker={openColorPicker}
-                formatClockMinutesSeconds={formatClockMinutesSeconds}
-              />
-            ) : (
-              <TimerListPanel
-                presets={presets}
-                activePresetId={preset.id}
-                onToggleAddForm={() => {
-                  setShowAddPresetForm((current) => !current);
-                  setShowSettings(false);
-                }}
-                onRestoreDefaults={onRestoreDefaults}
-                onSelectPreset={onSelectPreset}
-                onDeletePreset={onDeletePreset}
-                getPresetDisplayName={getPresetDisplayName}
-                formatSeconds={formatSeconds}
-              />
-            )}
-          </View>
+          {!isFullscreen && (
+            <View
+              style={[
+                styles.presetPanel,
+                {
+                  height: presetPanelHeight,
+                  maxHeight: presetPanelMaxHeight,
+                },
+              ]}
+            >
+              {showSettings ? (
+                <SettingsPanel
+                  preset={preset}
+                  fillBehavior={fillBehavior}
+                  onUpdatePreset={updateSelectedPreset}
+                  onOpenDurationPicker={() =>
+                    openDurationPicker("presetWarning", preset.warningSeconds)
+                  }
+                  onOpenColorPicker={openColorPicker}
+                  formatClockMinutesSeconds={formatClockMinutesSeconds}
+                />
+              ) : (
+                <TimerListPanel
+                  presets={presets}
+                  activePresetId={preset.id}
+                  onToggleAddForm={() => {
+                    setShowAddPresetForm((current) => !current);
+                    setShowSettings(false);
+                  }}
+                  onRestoreDefaults={onRestoreDefaults}
+                  onSelectPreset={onSelectPreset}
+                  onDeletePreset={onDeletePreset}
+                  getPresetDisplayName={getPresetDisplayName}
+                  formatSeconds={formatSeconds}
+                />
+              )}
+            </View>
+          )}
         </View>
 
         {showVisualModePicker ? (
@@ -2244,6 +2279,11 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: "700",
     flex: 1,
+  },
+  fullscreenBtn: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 4,
   },
   modeSelectWrap: {
     borderColor: "#444",
