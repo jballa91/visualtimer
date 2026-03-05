@@ -648,7 +648,9 @@ export default function HomeScreen() {
   const timerSize = useMemo(
     () =>
       isFullscreen
-        ? Math.round(Math.min(400, Math.max(250, Math.min(width - 40, height * 0.5))))
+        ? Math.round(
+            Math.min(400, Math.max(250, Math.min(width - 50, height * 0.5))),
+          )
         : Math.round(
             Math.min(220, Math.max(150, Math.min(width - 40, height * 0.34))),
           ),
@@ -1178,26 +1180,47 @@ export default function HomeScreen() {
             </View>
 
             {visualMode === "linear" ? (
-              <View style={styles.track}>
+              <View
+                style={[
+                  {
+                    height: nonLinearTimerSize,
+                    justifyContent: "center",
+                    alignItems: "center",
+                  },
+                  isFullscreen && {
+                    flex: 1,
+                  },
+                ]}
+              >
                 <View
                   style={[
-                    styles.fillPrimary,
-                    {
-                      width: `${segments.primaryRatio * 100}%`,
-                      backgroundColor: preset.primaryColor,
+                    styles.track,
+                    isFullscreen && {
+                      width: nonLinearTimerSize,
+                      alignSelf: "center",
                     },
                   ]}
-                />
-                <View
-                  style={[
-                    styles.fillSecondary,
-                    {
-                      left: `${segments.primaryRatio * 100}%`,
-                      width: `${segments.secondaryRatio * 100}%`,
-                      backgroundColor: preset.secondaryColor,
-                    },
-                  ]}
-                />
+                >
+                  <View
+                    style={[
+                      styles.fillPrimary,
+                      {
+                        width: `${segments.primaryRatio * 100}%`,
+                        backgroundColor: preset.primaryColor,
+                      },
+                    ]}
+                  />
+                  <View
+                    style={[
+                      styles.fillSecondary,
+                      {
+                        left: `${segments.primaryRatio * 100}%`,
+                        width: `${segments.secondaryRatio * 100}%`,
+                        backgroundColor: preset.secondaryColor,
+                      },
+                    ]}
+                  />
+                </View>
               </View>
             ) : visualMode === "circular" ? (
               <CircularFillTimer
@@ -1304,19 +1327,21 @@ export default function HomeScreen() {
               buttonStyle={{width: controlButtonWidths.visualizer}}
               onPress={openVisualModeSelector}
             />
-            <Pressable
-              style={[
-                styles.actionBtn,
-                {width: controlButtonWidths.settings},
-                showSettings ? styles.actionBtnActive : null,
-              ]}
-              onPress={() => {
-                setShowSettings((current) => !current);
-                setShowAddPresetForm(false);
-              }}
-            >
-              <MaterialIcons name="settings" size={20} color="#fff" />
-            </Pressable>
+            {!isFullscreen && (
+              <Pressable
+                style={[
+                  styles.actionBtn,
+                  {width: controlButtonWidths.settings},
+                  showSettings ? styles.actionBtnActive : null,
+                ]}
+                onPress={() => {
+                  setShowSettings((current) => !current);
+                  setShowAddPresetForm(false);
+                }}
+              >
+                <MaterialIcons name="settings" size={20} color="#fff" />
+              </Pressable>
+            )}
           </View>
 
           {!isFullscreen && showAddPresetForm ? (
