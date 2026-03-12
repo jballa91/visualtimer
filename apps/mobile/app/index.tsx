@@ -2,6 +2,7 @@ import {useEffect, useMemo, useRef, useState} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ScreenOrientation from "expo-screen-orientation";
 import {
+  Animated,
   ActionSheetIOS,
   Keyboard,
   Modal,
@@ -324,10 +325,47 @@ export default function HomeScreen() {
   const previousRemainingSecondsRef = useRef<number>(
     DEFAULT_PRESETS[0].totalSeconds,
   );
+  const uiChromeOpacity = useRef(new Animated.Value(1)).current;
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function resetIdleTimer() {
+    if (idleTimerRef.current) {
+      clearTimeout(idleTimerRef.current);
+    }
+    Animated.timing(uiChromeOpacity, {
+      toValue: 1,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+    idleTimerRef.current = setTimeout(() => {
+      Animated.timing(uiChromeOpacity, {
+        toValue: 0,
+        duration: 600,
+        useNativeDriver: true,
+      }).start();
+    }, 5000);
+  }
 
   useEffect(() => {
     ScreenOrientation.unlockAsync();
   }, []);
+
+  useEffect(() => {
+    if (isFullscreen) {
+      resetIdleTimer();
+    } else {
+      if (idleTimerRef.current) {
+        clearTimeout(idleTimerRef.current);
+      }
+      uiChromeOpacity.setValue(1);
+    }
+    return () => {
+      if (idleTimerRef.current) {
+        clearTimeout(idleTimerRef.current);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFullscreen]);
 
   useEffect(() => {
     async function loadSettings() {
@@ -1167,162 +1205,199 @@ export default function HomeScreen() {
         edges={isLandscapeFullscreen ? [] : ["top", "left", "right"]}
       >
         {isLandscapeFullscreen && (
-          <View
-            style={[
-              styles.landscapeFullscreenLayout,
-              {
-                paddingTop: Math.max(insets.top, insets.bottom),
-                paddingBottom: Math.max(insets.top, insets.bottom),
-                paddingLeft: insets.left,
-                paddingRight: insets.right,
-              },
-            ]}
+          <Pressable
+            style={styles.landscapeFullscreenLayout}
+            onPress={resetIdleTimer}
           >
-            <View style={styles.landscapeTimerColumn}>
-              <View
-                style={{
-                  width: nonLinearTimerSize,
-                  height: nonLinearTimerSize,
-                  position: "relative",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {visualMode === "linear" ? (
-                  <View
+            <View
+              style={[
+                styles.landscapeFullscreenInner,
+                {
+                  paddingTop: Math.max(insets.top, insets.bottom),
+                  paddingBottom: Math.max(insets.top, insets.bottom),
+                  paddingLeft: insets.left,
+                },
+              ]}
+            >
+              <View style={styles.landscapeTimerColumn}>
+                <View
+                  style={{
+                    width: nonLinearTimerSize,
+                    height: nonLinearTimerSize,
+                    position: "relative",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {visualMode === "linear" ? (
+                    <View
+                      style={[
+                        styles.track,
+                        {width: nonLinearTimerSize, alignSelf: "center"},
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.fillPrimary,
+                          {
+                            width: `${segments.primaryRatio * 100}%`,
+                            backgroundColor: preset.primaryColor,
+                          },
+                        ]}
+                      />
+                      <View
+                        style={[
+                          styles.fillSecondary,
+                          {
+                            left: `${segments.primaryRatio * 100}%`,
+                            width: `${segments.secondaryRatio * 100}%`,
+                            backgroundColor: preset.secondaryColor,
+                          },
+                        ]}
+                      />
+                    </View>
+                  ) : visualMode === "circular" ? (
+                    <CircularFillTimer
+                      size={nonLinearTimerSize}
+                      primaryRatio={lockedPrimaryRatio}
+                      secondaryRatio={lockedSecondaryRatio}
+                      primaryColor={preset.primaryColor}
+                      secondaryColor={preset.secondaryColor}
+                    />
+                  ) : visualMode === "ring" ? (
+                    <RingTimer
+                      segments={overlaySegments}
+                      size={nonLinearTimerSize}
+                      primaryColor={preset.primaryColor}
+                      secondaryColor={preset.secondaryColor}
+                    />
+                  ) : (
+                    <PieRadialTimer
+                      segments={overlaySegments}
+                      size={nonLinearTimerSize}
+                      primaryColor={preset.primaryColor}
+                      secondaryColor={preset.secondaryColor}
+                    />
+                  )}
+                  <Animated.View
                     style={[
-                      styles.track,
-                      {width: nonLinearTimerSize, alignSelf: "center"},
+                      styles.landscapeTimerOverlay,
+                      {opacity: uiChromeOpacity},
                     ]}
+                    pointerEvents="none"
                   >
-                    <View
-                      style={[
-                        styles.fillPrimary,
-                        {
-                          width: `${segments.primaryRatio * 100}%`,
-                          backgroundColor: preset.primaryColor,
-                        },
-                      ]}
-                    />
-                    <View
-                      style={[
-                        styles.fillSecondary,
-                        {
-                          left: `${segments.primaryRatio * 100}%`,
-                          width: `${segments.secondaryRatio * 100}%`,
-                          backgroundColor: preset.secondaryColor,
-                        },
-                      ]}
-                    />
-                  </View>
-                ) : visualMode === "circular" ? (
-                  <CircularFillTimer
-                    size={nonLinearTimerSize}
-                    primaryRatio={lockedPrimaryRatio}
-                    secondaryRatio={lockedSecondaryRatio}
-                    primaryColor={preset.primaryColor}
-                    secondaryColor={preset.secondaryColor}
-                  />
-                ) : visualMode === "ring" ? (
-                  <RingTimer
-                    segments={overlaySegments}
-                    size={nonLinearTimerSize}
-                    primaryColor={preset.primaryColor}
-                    secondaryColor={preset.secondaryColor}
-                  />
-                ) : (
-                  <PieRadialTimer
-                    segments={overlaySegments}
-                    size={nonLinearTimerSize}
-                    primaryColor={preset.primaryColor}
-                    secondaryColor={preset.secondaryColor}
-                  />
-                )}
-                <View style={styles.landscapeTimerOverlay} pointerEvents="none">
-                  <Text
-                    style={[styles.time, {fontSize: timeFontSize}]}
-                    numberOfLines={1}
-                  >
-                    {formatSeconds(timer.remainingSeconds)}
-                  </Text>
+                    <Text
+                      style={[styles.time, {fontSize: timeFontSize}]}
+                      numberOfLines={1}
+                    >
+                      {formatSeconds(timer.remainingSeconds)}
+                    </Text>
+                    <Text style={styles.selectedTimerName} numberOfLines={1}>
+                      {getPresetDisplayName(preset.label)}
+                    </Text>
+                  </Animated.View>
                 </View>
               </View>
-            </View>
-            <Pressable
-              style={[
-                styles.landscapeFullscreenExitBtn,
-                {top: insets.top + 6, right: Math.max(8, insets.right)},
-              ]}
-              onPress={() => setIsFullscreen(false)}
-            >
-              <MaterialIcons name="fullscreen-exit" size={28} color="#fff" />
-            </Pressable>
-            <View style={styles.landscapeControlsColumn}>
-              <ActionButton
-                label={
-                  timer.phase === "running"
-                    ? "Pause"
-                    : timer.phase === "complete"
-                      ? "Restart"
-                      : timer.phase === "paused"
-                        ? "Resume"
-                        : "Start"
-                }
-                buttonStyle={styles.landscapeActionBtn}
-                labelStyle={styles.landscapeActionLabel}
-                onPress={() =>
-                  setTimer((current) => {
-                    if (current.phase === "running") {
+              <Animated.View
+                style={[
+                  styles.landscapeFullscreenExitBtn,
+                  {
+                    top: insets.top + 6,
+                    right: Math.max(8, insets.right),
+                    opacity: uiChromeOpacity,
+                  },
+                ]}
+              >
+                <Pressable
+                  onPress={() => {
+                    setIsFullscreen(false);
+                  }}
+                >
+                  <MaterialIcons
+                    name="fullscreen-exit"
+                    size={28}
+                    color="#fff"
+                  />
+                </Pressable>
+              </Animated.View>
+              <Animated.View
+                style={[
+                  styles.landscapeControlsColumn,
+                  {
+                    opacity: uiChromeOpacity,
+                    paddingRight: Math.max(8, insets.right),
+                  },
+                ]}
+              >
+                <ActionButton
+                  label={
+                    timer.phase === "running"
+                      ? "Pause"
+                      : timer.phase === "complete"
+                        ? "Restart"
+                        : timer.phase === "paused"
+                          ? "Resume"
+                          : "Start"
+                  }
+                  buttonStyle={styles.landscapeActionBtn}
+                  labelStyle={styles.landscapeActionLabel}
+                  onPress={() =>
+                    setTimer((current) => {
+                      if (current.phase === "running") {
+                        const preciseRemainingSeconds =
+                          getPreciseRemainingSeconds(current);
+                        setAnimatedRemainingSeconds(preciseRemainingSeconds);
+                        return {
+                          ...current,
+                          remainingSeconds: preciseRemainingSeconds,
+                          phase: "paused",
+                        };
+                      }
+                      if (current.phase === "complete") {
+                        return {
+                          ...createInitialTimerState(preset),
+                          phase: "running",
+                        };
+                      }
                       const preciseRemainingSeconds =
                         getPreciseRemainingSeconds(current);
                       setAnimatedRemainingSeconds(preciseRemainingSeconds);
-                      return {
-                        ...current,
-                        remainingSeconds: preciseRemainingSeconds,
-                        phase: "paused",
-                      };
-                    }
-                    if (current.phase === "complete") {
-                      return {
-                        ...createInitialTimerState(preset),
-                        phase: "running",
-                      };
-                    }
-                    const preciseRemainingSeconds =
-                      getPreciseRemainingSeconds(current);
-                    setAnimatedRemainingSeconds(preciseRemainingSeconds);
-                    return {...current, phase: "running"};
-                  })
-                }
-              />
-              <ActionButton
-                label="Reset"
-                buttonStyle={styles.landscapeActionBtn}
-                labelStyle={styles.landscapeActionLabel}
-                disabled={
-                  timer.phase === "complete" ||
-                  (timer.phase === "paused" &&
-                    timer.remainingSeconds >= timer.preset.totalSeconds)
-                }
-                onPress={() => {
-                  if (requireResetConfirmation && timer.phase !== "complete") {
-                    requestResetConfirmation();
-                    return;
+                      return {...current, phase: "running"};
+                    })
                   }
-                  const nextTimer = createInitialTimerState(preset);
-                  setTimer({...nextTimer, phase: "running"});
-                  setAnimatedRemainingSeconds(nextTimer.remainingSeconds);
-                  lastTimerStepAtRef.current = Date.now();
-                }}
-              />
-              <ActionButton
-                label={currentVisualModeLabel}
-                buttonStyle={styles.landscapeActionBtn}
-                labelStyle={styles.landscapeActionLabel}
-                onPress={openVisualModeSelector}
-              />
+                />
+                <ActionButton
+                  label="Reset"
+                  buttonStyle={styles.landscapeActionBtn}
+                  labelStyle={styles.landscapeActionLabel}
+                  disabled={
+                    timer.phase === "complete" ||
+                    (timer.phase === "paused" &&
+                      timer.remainingSeconds >= timer.preset.totalSeconds)
+                  }
+                  onPress={() => {
+                    if (
+                      requireResetConfirmation &&
+                      timer.phase !== "complete"
+                    ) {
+                      requestResetConfirmation();
+                      return;
+                    }
+                    const nextTimer = createInitialTimerState(preset);
+                    setTimer({...nextTimer, phase: "running"});
+                    setAnimatedRemainingSeconds(nextTimer.remainingSeconds);
+                    lastTimerStepAtRef.current = Date.now();
+                  }}
+                />
+                <ActionButton
+                  label={currentVisualModeLabel}
+                  buttonStyle={styles.landscapeActionBtn}
+                  labelStyle={styles.landscapeActionLabel}
+                  onPress={openVisualModeSelector}
+                />
+              </Animated.View>
             </View>
-          </View>
+          </Pressable>
         )}
         {!isLandscapeFullscreen && (
           <>
@@ -1333,39 +1408,41 @@ export default function HomeScreen() {
                   {gap: isFullscreen ? Math.max(sectionGap, 40) : sectionGap},
                 ]}
               >
-                <View
-                  style={[
-                    styles.headerRow,
-                    isFullscreen && {justifyContent: "flex-end"},
-                  ]}
+                <Animated.View
+                  style={isFullscreen ? {opacity: uiChromeOpacity} : null}
                 >
-                  {!isFullscreen && (
-                    <Text numberOfLines={1} style={styles.title}>
-                      Visual Timer
-                    </Text>
-                  )}
-                  <Pressable
-                    style={styles.fullscreenBtn}
-                    onPress={() => setIsFullscreen((current) => !current)}
+                  <View
+                    style={[
+                      styles.headerRow,
+                      isFullscreen && {justifyContent: "flex-end"},
+                    ]}
                   >
-                    <MaterialIcons
-                      name={isFullscreen ? "fullscreen-exit" : "fullscreen"}
-                      size={28}
-                      color="#fff"
-                    />
-                  </Pressable>
-                </View>
+                    {!isFullscreen && (
+                      <Text numberOfLines={1} style={styles.title}>
+                        Visual Timer
+                      </Text>
+                    )}
+                    <Pressable
+                      style={styles.fullscreenBtn}
+                      onPress={() => setIsFullscreen((current) => !current)}
+                    >
+                      <MaterialIcons
+                        name={isFullscreen ? "fullscreen-exit" : "fullscreen"}
+                        size={28}
+                        color="#fff"
+                      />
+                    </Pressable>
+                  </View>
 
-                <View style={styles.timeBlock}>
-                  <Text style={[styles.time, {fontSize: timeFontSize}]}>
-                    {formatSeconds(timer.remainingSeconds)}
-                  </Text>
-                  {!isFullscreen && (
+                  <View style={styles.timeBlock}>
+                    <Text style={[styles.time, {fontSize: timeFontSize}]}>
+                      {formatSeconds(timer.remainingSeconds)}
+                    </Text>
                     <Text style={styles.selectedTimerName} numberOfLines={1}>
                       {getPresetDisplayName(preset.label)}
                     </Text>
-                  )}
-                </View>
+                  </View>
+                </Animated.View>
 
                 {visualMode === "linear" ? (
                   <View
@@ -1436,6 +1513,13 @@ export default function HomeScreen() {
               </View>
             </View>
 
+            {isFullscreen && (
+              <Pressable
+                style={StyleSheet.absoluteFill}
+                onPress={resetIdleTimer}
+              />
+            )}
+
             <View
               style={[
                 styles.bottomSection,
@@ -1446,94 +1530,98 @@ export default function HomeScreen() {
                 },
               ]}
             >
-              <View style={styles.row}>
-                <ActionButton
-                  label={
-                    timer.phase === "running"
-                      ? "Pause"
-                      : timer.phase === "complete"
-                        ? "Restart"
-                        : timer.phase === "paused"
-                          ? "Resume"
-                          : "Start"
-                  }
-                  buttonStyle={{width: controlButtonWidths.start}}
-                  onPress={() =>
-                    setTimer((current) => {
-                      if (current.phase === "running") {
+              <Animated.View
+                style={isFullscreen ? {opacity: uiChromeOpacity} : null}
+              >
+                <View style={styles.row}>
+                  <ActionButton
+                    label={
+                      timer.phase === "running"
+                        ? "Pause"
+                        : timer.phase === "complete"
+                          ? "Restart"
+                          : timer.phase === "paused"
+                            ? "Resume"
+                            : "Start"
+                    }
+                    buttonStyle={{width: controlButtonWidths.start}}
+                    onPress={() =>
+                      setTimer((current) => {
+                        if (current.phase === "running") {
+                          const preciseRemainingSeconds =
+                            getPreciseRemainingSeconds(current);
+                          setAnimatedRemainingSeconds(preciseRemainingSeconds);
+
+                          return {
+                            ...current,
+                            remainingSeconds: preciseRemainingSeconds,
+                            phase: "paused",
+                          };
+                        }
+
+                        if (current.phase === "complete") {
+                          return {
+                            ...createInitialTimerState(preset),
+                            phase: "running",
+                          };
+                        }
+
                         const preciseRemainingSeconds =
                           getPreciseRemainingSeconds(current);
                         setAnimatedRemainingSeconds(preciseRemainingSeconds);
 
                         return {
                           ...current,
-                          remainingSeconds: preciseRemainingSeconds,
-                          phase: "paused",
-                        };
-                      }
-
-                      if (current.phase === "complete") {
-                        return {
-                          ...createInitialTimerState(preset),
                           phase: "running",
                         };
+                      })
+                    }
+                  />
+                  <ActionButton
+                    label="Reset"
+                    buttonStyle={{width: controlButtonWidths.reset}}
+                    disabled={
+                      timer.phase === "complete" ||
+                      (timer.phase === "paused" &&
+                        timer.remainingSeconds >= timer.preset.totalSeconds)
+                    }
+                    onPress={() => {
+                      if (
+                        requireResetConfirmation &&
+                        timer.phase !== "complete"
+                      ) {
+                        requestResetConfirmation();
+                        return;
                       }
 
-                      const preciseRemainingSeconds =
-                        getPreciseRemainingSeconds(current);
-                      setAnimatedRemainingSeconds(preciseRemainingSeconds);
-
-                      return {
-                        ...current,
-                        phase: "running",
-                      };
-                    })
-                  }
-                />
-                <ActionButton
-                  label="Reset"
-                  buttonStyle={{width: controlButtonWidths.reset}}
-                  disabled={
-                    timer.phase === "complete" ||
-                    (timer.phase === "paused" &&
-                      timer.remainingSeconds >= timer.preset.totalSeconds)
-                  }
-                  onPress={() => {
-                    if (
-                      requireResetConfirmation &&
-                      timer.phase !== "complete"
-                    ) {
-                      requestResetConfirmation();
-                      return;
-                    }
-
-                    const nextTimer = createInitialTimerState(preset);
-                    setTimer({...nextTimer, phase: "running"});
-                    setAnimatedRemainingSeconds(nextTimer.remainingSeconds);
-                    lastTimerStepAtRef.current = Date.now();
-                  }}
-                />
-                <ActionButton
-                  label={currentVisualModeLabel}
-                  buttonStyle={{width: controlButtonWidths.visualizer}}
-                  onPress={openVisualModeSelector}
-                />
-                {!isFullscreen && (
-                  <Pressable
-                    style={[
-                      styles.actionBtn,
-                      {width: controlButtonWidths.settings},
-                      showSettings ? styles.actionBtnActive : null,
-                    ]}
-                    onPress={() => {
-                      setShowSettings((current) => !current);
-                      setShowAddPresetForm(false);
+                      const nextTimer = createInitialTimerState(preset);
+                      setTimer({...nextTimer, phase: "running"});
+                      setAnimatedRemainingSeconds(nextTimer.remainingSeconds);
+                      lastTimerStepAtRef.current = Date.now();
                     }}
-                  >
-                    <MaterialIcons name="settings" size={20} color="#fff" />
-                  </Pressable>
-                )}
-              </View>
+                  />
+                  <ActionButton
+                    label={currentVisualModeLabel}
+                    buttonStyle={{width: controlButtonWidths.visualizer}}
+                    onPress={openVisualModeSelector}
+                  />
+                  {!isFullscreen && (
+                    <Pressable
+                      style={[
+                        styles.actionBtn,
+                        {width: controlButtonWidths.settings},
+                        showSettings ? styles.actionBtnActive : null,
+                      ]}
+                      onPress={() => {
+                        setShowSettings((current) => !current);
+                        setShowAddPresetForm(false);
+                      }}
+                    >
+                      <MaterialIcons name="settings" size={20} color="#fff" />
+                    </Pressable>
+                  )}
+                </View>
+              </Animated.View>
 
               {!isFullscreen && showAddPresetForm ? (
                 <View style={styles.colorPanel}>
@@ -3236,9 +3324,13 @@ const styles = StyleSheet.create({
   },
   landscapeFullscreenLayout: {
     flex: 1,
+    position: "relative",
+  },
+  landscapeFullscreenInner: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    position: "relative",
+    justifyContent: "center",
   },
   landscapeFullscreenExitBtn: {
     position: "absolute",
@@ -3248,7 +3340,11 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   landscapeTimerColumn: {
-    flex: 1,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -3262,6 +3358,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   landscapeControlsColumn: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    right: 0,
     width: 130,
     flexDirection: "column",
     alignItems: "stretch",
