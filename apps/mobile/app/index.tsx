@@ -276,6 +276,7 @@ export default function HomeScreen() {
   const [showSettings, setShowSettings] = useState(false);
   const [showAddPresetForm, setShowAddPresetForm] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [hideTimerOnIdle, setHideTimerOnIdle] = useState(true);
   const [newLabel, setNewLabel] = useState("");
   const [newHours, setNewHours] = useState("0");
   const [newMinutes, setNewMinutes] = useState("5");
@@ -717,8 +718,20 @@ export default function HomeScreen() {
       const availableHeight = height - insets.top - insets.bottom - 8;
       return Math.min(base, availableHeight);
     }
+    if (isLandscape) {
+      // Cap to screen height minus clock/name block and padding
+      const availableHeight = height - insets.top - insets.bottom - 80;
+      return Math.min(base, availableHeight);
+    }
     return base;
-  }, [timerSize, isLandscapeFullscreen, height, insets.top, insets.bottom]);
+  }, [
+    timerSize,
+    isLandscapeFullscreen,
+    isLandscape,
+    height,
+    insets.top,
+    insets.bottom,
+  ]);
   const controlButtonWidths = useMemo(() => {
     const controlCount = 4;
     const horizontalPadding = 56;
@@ -1203,6 +1216,7 @@ export default function HomeScreen() {
               : null,
         ]}
         edges={isLandscapeFullscreen ? [] : ["top", "left", "right"]}
+        onTouchStart={isFullscreen ? resetIdleTimer : undefined}
       >
         {isLandscapeFullscreen && (
           <Pressable
@@ -1282,7 +1296,7 @@ export default function HomeScreen() {
                   <Animated.View
                     style={[
                       styles.landscapeTimerOverlay,
-                      {opacity: uiChromeOpacity},
+                      {opacity: hideTimerOnIdle ? uiChromeOpacity : 1},
                     ]}
                     pointerEvents="none"
                   >
@@ -1305,9 +1319,22 @@ export default function HomeScreen() {
                     top: insets.top + 6,
                     right: Math.max(8, insets.right),
                     opacity: uiChromeOpacity,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 4,
                   },
                 ]}
               >
+                <Pressable onPress={() => setHideTimerOnIdle((v) => !v)}>
+                  <Text
+                    style={[
+                      styles.fullscreenTimerToggle,
+                      hideTimerOnIdle && styles.fullscreenTimerToggleActive,
+                    ]}
+                  >
+                    00:00
+                  </Text>
+                </Pressable>
                 <Pressable
                   onPress={() => {
                     setIsFullscreen(false);
@@ -1401,211 +1428,781 @@ export default function HomeScreen() {
         )}
         {!isLandscapeFullscreen && (
           <>
-            <View style={styles.topSection}>
-              <View
-                style={[
-                  styles.topSectionContent,
-                  {gap: isFullscreen ? Math.max(sectionGap, 40) : sectionGap},
-                ]}
-              >
-                <Animated.View
-                  style={isFullscreen ? {opacity: uiChromeOpacity} : null}
-                >
+            {isFullscreen ? (
+              <>
+                <View style={[styles.topSection, {flex: 1}]}>
                   <View
                     style={[
-                      styles.headerRow,
-                      isFullscreen && {justifyContent: "flex-end"},
-                    ]}
-                  >
-                    {!isFullscreen && (
-                      <Text numberOfLines={1} style={styles.title}>
-                        Visual Timer
-                      </Text>
-                    )}
-                    <Pressable
-                      style={styles.fullscreenBtn}
-                      onPress={() => setIsFullscreen((current) => !current)}
-                    >
-                      <MaterialIcons
-                        name={isFullscreen ? "fullscreen-exit" : "fullscreen"}
-                        size={28}
-                        color="#fff"
-                      />
-                    </Pressable>
-                  </View>
-
-                  <View style={styles.timeBlock}>
-                    <Text style={[styles.time, {fontSize: timeFontSize}]}>
-                      {formatSeconds(timer.remainingSeconds)}
-                    </Text>
-                    <Text style={styles.selectedTimerName} numberOfLines={1}>
-                      {getPresetDisplayName(preset.label)}
-                    </Text>
-                  </View>
-                </Animated.View>
-
-                {visualMode === "linear" ? (
-                  <View
-                    style={[
-                      {
-                        height: nonLinearTimerSize,
-                        justifyContent: "center",
-                        alignItems: "center",
-                      },
-                      isFullscreen && {
-                        flex: 1,
-                      },
+                      styles.topSectionContent,
+                      {alignItems: "center", justifyContent: "center", flex: 1},
                     ]}
                   >
                     <View
-                      style={[
-                        styles.track,
-                        isFullscreen && {
-                          width: nonLinearTimerSize,
-                          alignSelf: "center",
-                        },
-                      ]}
+                      style={{
+                        width: nonLinearTimerSize,
+                        height: nonLinearTimerSize,
+                        position: "relative",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
                     >
-                      <View
+                      {visualMode === "linear" ? (
+                        <View
+                          style={[
+                            styles.track,
+                            {width: nonLinearTimerSize, alignSelf: "center"},
+                          ]}
+                        >
+                          <View
+                            style={[
+                              styles.fillPrimary,
+                              {
+                                width: `${segments.primaryRatio * 100}%`,
+                                backgroundColor: preset.primaryColor,
+                              },
+                            ]}
+                          />
+                          <View
+                            style={[
+                              styles.fillSecondary,
+                              {
+                                left: `${segments.primaryRatio * 100}%`,
+                                width: `${segments.secondaryRatio * 100}%`,
+                                backgroundColor: preset.secondaryColor,
+                              },
+                            ]}
+                          />
+                        </View>
+                      ) : visualMode === "circular" ? (
+                        <CircularFillTimer
+                          size={nonLinearTimerSize}
+                          primaryRatio={lockedPrimaryRatio}
+                          secondaryRatio={lockedSecondaryRatio}
+                          primaryColor={preset.primaryColor}
+                          secondaryColor={preset.secondaryColor}
+                        />
+                      ) : visualMode === "ring" ? (
+                        <RingTimer
+                          segments={overlaySegments}
+                          size={nonLinearTimerSize}
+                          primaryColor={preset.primaryColor}
+                          secondaryColor={preset.secondaryColor}
+                        />
+                      ) : (
+                        <PieRadialTimer
+                          segments={overlaySegments}
+                          size={nonLinearTimerSize}
+                          primaryColor={preset.primaryColor}
+                          secondaryColor={preset.secondaryColor}
+                        />
+                      )}
+                      <Animated.View
                         style={[
-                          styles.fillPrimary,
-                          {
-                            width: `${segments.primaryRatio * 100}%`,
-                            backgroundColor: preset.primaryColor,
-                          },
+                          styles.landscapeTimerOverlay,
+                          {opacity: hideTimerOnIdle ? uiChromeOpacity : 1},
                         ]}
-                      />
-                      <View
-                        style={[
-                          styles.fillSecondary,
-                          {
-                            left: `${segments.primaryRatio * 100}%`,
-                            width: `${segments.secondaryRatio * 100}%`,
-                            backgroundColor: preset.secondaryColor,
-                          },
-                        ]}
-                      />
+                        pointerEvents="none"
+                      >
+                        <Text
+                          style={[styles.time, {fontSize: timeFontSize}]}
+                          numberOfLines={1}
+                        >
+                          {formatSeconds(timer.remainingSeconds)}
+                        </Text>
+                        <Text
+                          style={styles.selectedTimerName}
+                          numberOfLines={1}
+                        >
+                          {getPresetDisplayName(preset.label)}
+                        </Text>
+                      </Animated.View>
                     </View>
                   </View>
-                ) : visualMode === "circular" ? (
-                  <CircularFillTimer
-                    size={nonLinearTimerSize}
-                    primaryRatio={lockedPrimaryRatio}
-                    secondaryRatio={lockedSecondaryRatio}
-                    primaryColor={preset.primaryColor}
-                    secondaryColor={preset.secondaryColor}
-                  />
-                ) : visualMode === "ring" ? (
-                  <RingTimer
-                    segments={overlaySegments}
-                    size={nonLinearTimerSize}
-                    primaryColor={preset.primaryColor}
-                    secondaryColor={preset.secondaryColor}
-                  />
-                ) : (
-                  <PieRadialTimer
-                    segments={overlaySegments}
-                    size={nonLinearTimerSize}
-                    primaryColor={preset.primaryColor}
-                    secondaryColor={preset.secondaryColor}
-                  />
-                )}
-              </View>
-            </View>
-
-            {isFullscreen && (
-              <Pressable
-                style={StyleSheet.absoluteFill}
-                onPress={resetIdleTimer}
-              />
-            )}
-
-            <View
-              style={[
-                styles.bottomSection,
-                {
-                  marginTop: isFullscreen ? 0 : visualizerControlsGap,
-                  paddingBottom: insets.bottom,
-                  flex: isFullscreen ? 0 : 1,
-                },
-              ]}
-            >
-              <Animated.View
-                style={isFullscreen ? {opacity: uiChromeOpacity} : null}
+                </View>
+                <Pressable
+                  style={StyleSheet.absoluteFill}
+                  onPress={resetIdleTimer}
+                />
+                <Animated.View
+                  style={[
+                    styles.portraitFullscreenExitBtn,
+                    {
+                      top: insets.top + 6,
+                      opacity: uiChromeOpacity,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 4,
+                    },
+                  ]}
+                  pointerEvents="box-none"
+                >
+                  <Pressable onPress={() => setHideTimerOnIdle((v) => !v)}>
+                    <Text
+                      style={[
+                        styles.fullscreenTimerToggle,
+                        hideTimerOnIdle && styles.fullscreenTimerToggleActive,
+                      ]}
+                    >
+                      00:00
+                    </Text>
+                  </Pressable>
+                  <Pressable onPress={() => setIsFullscreen(false)}>
+                    <MaterialIcons
+                      name="fullscreen-exit"
+                      size={28}
+                      color="#fff"
+                    />
+                  </Pressable>
+                </Animated.View>
+                <View
+                  style={[
+                    styles.bottomSection,
+                    {marginTop: 0, paddingBottom: insets.bottom, flex: 0},
+                  ]}
+                >
+                  <Animated.View style={{opacity: uiChromeOpacity}}>
+                    <View style={styles.row}>
+                      <ActionButton
+                        label={
+                          timer.phase === "running"
+                            ? "Pause"
+                            : timer.phase === "complete"
+                              ? "Restart"
+                              : timer.phase === "paused"
+                                ? "Resume"
+                                : "Start"
+                        }
+                        buttonStyle={{width: controlButtonWidths.start}}
+                        onPress={() =>
+                          setTimer((current) => {
+                            if (current.phase === "running") {
+                              const preciseRemainingSeconds =
+                                getPreciseRemainingSeconds(current);
+                              setAnimatedRemainingSeconds(
+                                preciseRemainingSeconds,
+                              );
+                              return {
+                                ...current,
+                                remainingSeconds: preciseRemainingSeconds,
+                                phase: "paused",
+                              };
+                            }
+                            if (current.phase === "complete") {
+                              return {
+                                ...createInitialTimerState(preset),
+                                phase: "running",
+                              };
+                            }
+                            const preciseRemainingSeconds =
+                              getPreciseRemainingSeconds(current);
+                            setAnimatedRemainingSeconds(
+                              preciseRemainingSeconds,
+                            );
+                            return {...current, phase: "running"};
+                          })
+                        }
+                      />
+                      <ActionButton
+                        label="Reset"
+                        buttonStyle={{width: controlButtonWidths.reset}}
+                        disabled={
+                          timer.phase === "complete" ||
+                          (timer.phase === "paused" &&
+                            timer.remainingSeconds >= timer.preset.totalSeconds)
+                        }
+                        onPress={() => {
+                          if (
+                            requireResetConfirmation &&
+                            timer.phase !== "complete"
+                          ) {
+                            requestResetConfirmation();
+                            return;
+                          }
+                          const nextTimer = createInitialTimerState(preset);
+                          setTimer({...nextTimer, phase: "running"});
+                          setAnimatedRemainingSeconds(
+                            nextTimer.remainingSeconds,
+                          );
+                          lastTimerStepAtRef.current = Date.now();
+                        }}
+                      />
+                      <ActionButton
+                        label={currentVisualModeLabel}
+                        buttonStyle={{width: controlButtonWidths.visualizer}}
+                        onPress={openVisualModeSelector}
+                      />
+                    </View>
+                  </Animated.View>
+                </View>
+              </>
+            ) : isLandscape ? (
+              <View
+                style={[
+                  styles.splitLayoutOuter,
+                  {paddingBottom: insets.bottom},
+                ]}
               >
-                <View style={styles.row}>
-                  <ActionButton
-                    label={
-                      timer.phase === "running"
-                        ? "Pause"
-                        : timer.phase === "complete"
-                          ? "Restart"
-                          : timer.phase === "paused"
-                            ? "Resume"
-                            : "Start"
-                    }
-                    buttonStyle={{width: controlButtonWidths.start}}
-                    onPress={() =>
-                      setTimer((current) => {
-                        if (current.phase === "running") {
+                <View style={styles.headerRow}>
+                  <Text numberOfLines={1} style={styles.title}>
+                    Visual Timer
+                  </Text>
+                  <Pressable
+                    style={styles.fullscreenBtn}
+                    onPress={() => setIsFullscreen(true)}
+                  >
+                    <MaterialIcons name="fullscreen" size={28} color="#fff" />
+                  </Pressable>
+                </View>
+                <View style={styles.splitLayout}>
+                  {/* LEFT: visual timer with vertical controls to its right */}
+                  <View style={styles.splitTimerArea}>
+                    <View style={styles.splitTimerCenter}>
+                      <View style={styles.timeBlock}>
+                        <Text style={[styles.time, {fontSize: timeFontSize}]}>
+                          {formatSeconds(timer.remainingSeconds)}
+                        </Text>
+                        <Text
+                          style={styles.selectedTimerName}
+                          numberOfLines={1}
+                        >
+                          {getPresetDisplayName(preset.label)}
+                        </Text>
+                      </View>
+                      {visualMode === "linear" ? (
+                        <View
+                          style={{
+                            height: nonLinearTimerSize,
+                            justifyContent: "center",
+                            alignItems: "center",
+                          }}
+                        >
+                          <View
+                            style={[styles.track, {width: nonLinearTimerSize}]}
+                          >
+                            <View
+                              style={[
+                                styles.fillPrimary,
+                                {
+                                  width: `${segments.primaryRatio * 100}%`,
+                                  backgroundColor: preset.primaryColor,
+                                },
+                              ]}
+                            />
+                            <View
+                              style={[
+                                styles.fillSecondary,
+                                {
+                                  left: `${segments.primaryRatio * 100}%`,
+                                  width: `${segments.secondaryRatio * 100}%`,
+                                  backgroundColor: preset.secondaryColor,
+                                },
+                              ]}
+                            />
+                          </View>
+                        </View>
+                      ) : visualMode === "circular" ? (
+                        <CircularFillTimer
+                          size={nonLinearTimerSize}
+                          primaryRatio={lockedPrimaryRatio}
+                          secondaryRatio={lockedSecondaryRatio}
+                          primaryColor={preset.primaryColor}
+                          secondaryColor={preset.secondaryColor}
+                        />
+                      ) : visualMode === "ring" ? (
+                        <RingTimer
+                          segments={overlaySegments}
+                          size={nonLinearTimerSize}
+                          primaryColor={preset.primaryColor}
+                          secondaryColor={preset.secondaryColor}
+                        />
+                      ) : (
+                        <PieRadialTimer
+                          segments={overlaySegments}
+                          size={nonLinearTimerSize}
+                          primaryColor={preset.primaryColor}
+                          secondaryColor={preset.secondaryColor}
+                        />
+                      )}
+                    </View>
+                    <View style={styles.splitVerticalControls}>
+                      <ActionButton
+                        label={
+                          timer.phase === "running"
+                            ? "Pause"
+                            : timer.phase === "complete"
+                              ? "Restart"
+                              : timer.phase === "paused"
+                                ? "Resume"
+                                : "Start"
+                        }
+                        buttonStyle={styles.splitVerticalBtn}
+                        onPress={() =>
+                          setTimer((current) => {
+                            if (current.phase === "running") {
+                              const preciseRemainingSeconds =
+                                getPreciseRemainingSeconds(current);
+                              setAnimatedRemainingSeconds(
+                                preciseRemainingSeconds,
+                              );
+                              return {
+                                ...current,
+                                remainingSeconds: preciseRemainingSeconds,
+                                phase: "paused",
+                              };
+                            }
+                            if (current.phase === "complete") {
+                              return {
+                                ...createInitialTimerState(preset),
+                                phase: "running",
+                              };
+                            }
+                            const preciseRemainingSeconds =
+                              getPreciseRemainingSeconds(current);
+                            setAnimatedRemainingSeconds(
+                              preciseRemainingSeconds,
+                            );
+                            return {...current, phase: "running"};
+                          })
+                        }
+                      />
+                      <ActionButton
+                        label="Reset"
+                        buttonStyle={styles.splitVerticalBtn}
+                        disabled={
+                          timer.phase === "complete" ||
+                          (timer.phase === "paused" &&
+                            timer.remainingSeconds >= timer.preset.totalSeconds)
+                        }
+                        onPress={() => {
+                          if (
+                            requireResetConfirmation &&
+                            timer.phase !== "complete"
+                          ) {
+                            requestResetConfirmation();
+                            return;
+                          }
+                          const nextTimer = createInitialTimerState(preset);
+                          setTimer({...nextTimer, phase: "running"});
+                          setAnimatedRemainingSeconds(
+                            nextTimer.remainingSeconds,
+                          );
+                          lastTimerStepAtRef.current = Date.now();
+                        }}
+                      />
+                      <ActionButton
+                        label={currentVisualModeLabel}
+                        buttonStyle={styles.splitVerticalBtn}
+                        onPress={openVisualModeSelector}
+                      />
+                      <Pressable
+                        style={[
+                          styles.actionBtn,
+                          styles.splitVerticalBtn,
+                          showSettings ? styles.actionBtnActive : null,
+                        ]}
+                        onPress={() => {
+                          setShowSettings((current) => !current);
+                          setShowAddPresetForm(false);
+                        }}
+                      >
+                        <MaterialIcons name="settings" size={20} color="#fff" />
+                      </Pressable>
+                    </View>
+                  </View>
+                  {/* RIGHT: timer list / settings */}
+                  <View
+                    style={[styles.splitRight, {width: Math.round(width / 3)}]}
+                  >
+                    {showAddPresetForm ? (
+                      <ScrollView
+                        style={styles.splitRightScroll}
+                        contentContainerStyle={styles.splitRightScrollContent}
+                        showsVerticalScrollIndicator={false}
+                      >
+                        <View style={styles.colorPanel}>
+                          <View style={styles.colorRow}>
+                            <Text
+                              style={[styles.colorLabel, styles.colorLabelSm]}
+                            >
+                              Name
+                            </Text>
+                            <Pressable
+                              style={[
+                                styles.colorInput,
+                                styles.flexInput,
+                                styles.textInputTrigger,
+                              ]}
+                              onPress={() => openTextEntry("newLabel")}
+                            >
+                              <Text
+                                style={
+                                  newLabel
+                                    ? styles.textInputValue
+                                    : styles.textInputPlaceholder
+                                }
+                                numberOfLines={1}
+                              >
+                                {newLabel || "Custom timer"}
+                              </Text>
+                            </Pressable>
+                          </View>
+                          <View style={styles.colorRow}>
+                            <Text
+                              style={[styles.colorLabel, styles.colorLabelSm]}
+                            >
+                              Set Time
+                            </Text>
+                            <Pressable
+                              style={styles.timeTriggerBtn}
+                              onPress={() =>
+                                openDurationPicker(
+                                  "newDuration",
+                                  getNewDurationSeconds(),
+                                )
+                              }
+                            >
+                              <Text
+                                style={styles.timeTriggerLabel}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.75}
+                              >
+                                {formatSeconds(getNewDurationSeconds())}
+                              </Text>
+                            </Pressable>
+                          </View>
+                          <View style={styles.colorRow}>
+                            <Text
+                              style={[styles.colorLabel, styles.colorLabelSm]}
+                            >
+                              Warning At
+                            </Text>
+                            <Pressable
+                              style={styles.timeTriggerBtn}
+                              onPress={() =>
+                                openDurationPicker(
+                                  "newWarning",
+                                  getNewWarningSeconds(),
+                                )
+                              }
+                            >
+                              <Text
+                                style={styles.timeTriggerLabel}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.75}
+                              >
+                                {formatClockMinutesSeconds(
+                                  getNewWarningSeconds(),
+                                )}
+                              </Text>
+                            </Pressable>
+                          </View>
+                          <View style={styles.colorRow}>
+                            <Text
+                              style={[styles.colorLabel, styles.colorLabelSm]}
+                            >
+                              Fill Motion
+                            </Text>
+                            <View style={styles.fillBehaviorButtons}>
+                              <Pressable
+                                style={[
+                                  styles.actionBtn,
+                                  styles.fillBehaviorBtn,
+                                  newFillBehavior === "tick"
+                                    ? styles.actionBtnActive
+                                    : null,
+                                ]}
+                                onPress={() => setNewFillBehavior("tick")}
+                              >
+                                <Text
+                                  style={styles.fillBehaviorLabel}
+                                  numberOfLines={1}
+                                >
+                                  Tick
+                                </Text>
+                              </Pressable>
+                              <Pressable
+                                style={[
+                                  styles.actionBtn,
+                                  styles.fillBehaviorBtn,
+                                  newFillBehavior === "smooth"
+                                    ? styles.actionBtnActive
+                                    : null,
+                                ]}
+                                onPress={() => setNewFillBehavior("smooth")}
+                              >
+                                <Text
+                                  style={styles.fillBehaviorLabel}
+                                  numberOfLines={1}
+                                >
+                                  Smooth
+                                </Text>
+                              </Pressable>
+                            </View>
+                          </View>
+                          <View style={styles.colorRow}>
+                            <Text
+                              style={[styles.colorLabel, styles.colorLabelSm]}
+                            >
+                              Primary Color
+                            </Text>
+                            <Pressable
+                              style={styles.colorPickerTrigger}
+                              onPress={() => openColorPicker("newPrimary")}
+                            >
+                              <View
+                                style={[
+                                  styles.colorSwatch,
+                                  {backgroundColor: newPrimaryColor},
+                                ]}
+                              />
+                              <Text
+                                style={styles.colorPickerValue}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.75}
+                              >
+                                {newPrimaryColor.toUpperCase()}
+                              </Text>
+                            </Pressable>
+                          </View>
+                          <View style={styles.colorRow}>
+                            <Text
+                              style={[styles.colorLabel, styles.colorLabelSm]}
+                            >
+                              Warning Color
+                            </Text>
+                            <Pressable
+                              style={styles.colorPickerTrigger}
+                              onPress={() => openColorPicker("newSecondary")}
+                            >
+                              <View
+                                style={[
+                                  styles.colorSwatch,
+                                  {backgroundColor: newSecondaryColor},
+                                ]}
+                              />
+                              <Text
+                                style={styles.colorPickerValue}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.75}
+                              >
+                                {newSecondaryColor.toUpperCase()}
+                              </Text>
+                            </Pressable>
+                          </View>
+                          <View style={styles.newPresetActions}>
+                            <ActionButton
+                              label="Cancel"
+                              onPress={() => setShowAddPresetForm(false)}
+                              variant="danger"
+                            />
+                            <ActionButton
+                              label="Save Timer"
+                              onPress={onAddPreset}
+                              variant="primary"
+                            />
+                          </View>
+                        </View>
+                      </ScrollView>
+                    ) : (
+                      <View style={styles.splitPresetPanel}>
+                        {showSettings ? (
+                          <SettingsPanel
+                            preset={preset}
+                            fillBehavior={fillBehavior}
+                            onUpdatePreset={updateSelectedPreset}
+                            onOpenDurationPicker={() =>
+                              openDurationPicker(
+                                "presetWarning",
+                                preset.warningSeconds,
+                              )
+                            }
+                            onOpenColorPicker={openColorPicker}
+                            formatClockMinutesSeconds={
+                              formatClockMinutesSeconds
+                            }
+                          />
+                        ) : (
+                          <TimerListPanel
+                            presets={presets}
+                            activePresetId={preset.id}
+                            onToggleAddForm={() => {
+                              setShowAddPresetForm((current) => !current);
+                              setShowSettings(false);
+                            }}
+                            onRestoreDefaults={onRestoreDefaults}
+                            onSelectPreset={onSelectPreset}
+                            onDeletePreset={onDeletePreset}
+                            getPresetDisplayName={getPresetDisplayName}
+                            formatSeconds={formatSeconds}
+                          />
+                        )}
+                      </View>
+                    )}
+                  </View>
+                </View>
+              </View>
+            ) : (
+              <>
+                <View style={styles.topSection}>
+                  <View style={[styles.topSectionContent, {gap: sectionGap}]}>
+                    <View style={styles.headerRow}>
+                      <Text numberOfLines={1} style={styles.title}>
+                        Visual Timer
+                      </Text>
+                      <Pressable
+                        style={styles.fullscreenBtn}
+                        onPress={() => setIsFullscreen(true)}
+                      >
+                        <MaterialIcons
+                          name="fullscreen"
+                          size={28}
+                          color="#fff"
+                        />
+                      </Pressable>
+                    </View>
+                    <View style={styles.timeBlock}>
+                      <Text style={[styles.time, {fontSize: timeFontSize}]}>
+                        {formatSeconds(timer.remainingSeconds)}
+                      </Text>
+                      <Text style={styles.selectedTimerName} numberOfLines={1}>
+                        {getPresetDisplayName(preset.label)}
+                      </Text>
+                    </View>
+                    {visualMode === "linear" ? (
+                      <View
+                        style={{
+                          height: nonLinearTimerSize,
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        <View style={styles.track}>
+                          <View
+                            style={[
+                              styles.fillPrimary,
+                              {
+                                width: `${segments.primaryRatio * 100}%`,
+                                backgroundColor: preset.primaryColor,
+                              },
+                            ]}
+                          />
+                          <View
+                            style={[
+                              styles.fillSecondary,
+                              {
+                                left: `${segments.primaryRatio * 100}%`,
+                                width: `${segments.secondaryRatio * 100}%`,
+                                backgroundColor: preset.secondaryColor,
+                              },
+                            ]}
+                          />
+                        </View>
+                      </View>
+                    ) : visualMode === "circular" ? (
+                      <CircularFillTimer
+                        size={nonLinearTimerSize}
+                        primaryRatio={lockedPrimaryRatio}
+                        secondaryRatio={lockedSecondaryRatio}
+                        primaryColor={preset.primaryColor}
+                        secondaryColor={preset.secondaryColor}
+                      />
+                    ) : visualMode === "ring" ? (
+                      <RingTimer
+                        segments={overlaySegments}
+                        size={nonLinearTimerSize}
+                        primaryColor={preset.primaryColor}
+                        secondaryColor={preset.secondaryColor}
+                      />
+                    ) : (
+                      <PieRadialTimer
+                        segments={overlaySegments}
+                        size={nonLinearTimerSize}
+                        primaryColor={preset.primaryColor}
+                        secondaryColor={preset.secondaryColor}
+                      />
+                    )}
+                  </View>
+                </View>
+                <View
+                  style={[
+                    styles.bottomSection,
+                    {
+                      marginTop: visualizerControlsGap,
+                      paddingBottom: insets.bottom,
+                      flex: 1,
+                    },
+                  ]}
+                >
+                  <View style={styles.row}>
+                    <ActionButton
+                      label={
+                        timer.phase === "running"
+                          ? "Pause"
+                          : timer.phase === "complete"
+                            ? "Restart"
+                            : timer.phase === "paused"
+                              ? "Resume"
+                              : "Start"
+                      }
+                      buttonStyle={{width: controlButtonWidths.start}}
+                      onPress={() =>
+                        setTimer((current) => {
+                          if (current.phase === "running") {
+                            const preciseRemainingSeconds =
+                              getPreciseRemainingSeconds(current);
+                            setAnimatedRemainingSeconds(
+                              preciseRemainingSeconds,
+                            );
+                            return {
+                              ...current,
+                              remainingSeconds: preciseRemainingSeconds,
+                              phase: "paused",
+                            };
+                          }
+                          if (current.phase === "complete") {
+                            return {
+                              ...createInitialTimerState(preset),
+                              phase: "running",
+                            };
+                          }
                           const preciseRemainingSeconds =
                             getPreciseRemainingSeconds(current);
                           setAnimatedRemainingSeconds(preciseRemainingSeconds);
-
-                          return {
-                            ...current,
-                            remainingSeconds: preciseRemainingSeconds,
-                            phase: "paused",
-                          };
-                        }
-
-                        if (current.phase === "complete") {
-                          return {
-                            ...createInitialTimerState(preset),
-                            phase: "running",
-                          };
-                        }
-
-                        const preciseRemainingSeconds =
-                          getPreciseRemainingSeconds(current);
-                        setAnimatedRemainingSeconds(preciseRemainingSeconds);
-
-                        return {
-                          ...current,
-                          phase: "running",
-                        };
-                      })
-                    }
-                  />
-                  <ActionButton
-                    label="Reset"
-                    buttonStyle={{width: controlButtonWidths.reset}}
-                    disabled={
-                      timer.phase === "complete" ||
-                      (timer.phase === "paused" &&
-                        timer.remainingSeconds >= timer.preset.totalSeconds)
-                    }
-                    onPress={() => {
-                      if (
-                        requireResetConfirmation &&
-                        timer.phase !== "complete"
-                      ) {
-                        requestResetConfirmation();
-                        return;
+                          return {...current, phase: "running"};
+                        })
                       }
-
-                      const nextTimer = createInitialTimerState(preset);
-                      setTimer({...nextTimer, phase: "running"});
-                      setAnimatedRemainingSeconds(nextTimer.remainingSeconds);
-                      lastTimerStepAtRef.current = Date.now();
-                    }}
-                  />
-                  <ActionButton
-                    label={currentVisualModeLabel}
-                    buttonStyle={{width: controlButtonWidths.visualizer}}
-                    onPress={openVisualModeSelector}
-                  />
-                  {!isFullscreen && (
+                    />
+                    <ActionButton
+                      label="Reset"
+                      buttonStyle={{width: controlButtonWidths.reset}}
+                      disabled={
+                        timer.phase === "complete" ||
+                        (timer.phase === "paused" &&
+                          timer.remainingSeconds >= timer.preset.totalSeconds)
+                      }
+                      onPress={() => {
+                        if (
+                          requireResetConfirmation &&
+                          timer.phase !== "complete"
+                        ) {
+                          requestResetConfirmation();
+                          return;
+                        }
+                        const nextTimer = createInitialTimerState(preset);
+                        setTimer({...nextTimer, phase: "running"});
+                        setAnimatedRemainingSeconds(nextTimer.remainingSeconds);
+                        lastTimerStepAtRef.current = Date.now();
+                      }}
+                    />
+                    <ActionButton
+                      label={currentVisualModeLabel}
+                      buttonStyle={{width: controlButtonWidths.visualizer}}
+                      onPress={openVisualModeSelector}
+                    />
                     <Pressable
                       style={[
                         styles.actionBtn,
@@ -1619,213 +2216,212 @@ export default function HomeScreen() {
                     >
                       <MaterialIcons name="settings" size={20} color="#fff" />
                     </Pressable>
-                  )}
-                </View>
-              </Animated.View>
-
-              {!isFullscreen && showAddPresetForm ? (
-                <View style={styles.colorPanel}>
-                  <View style={styles.colorRow}>
-                    <Text style={styles.colorLabel}>Name</Text>
-                    <Pressable
-                      style={[
-                        styles.colorInput,
-                        styles.flexInput,
-                        styles.textInputTrigger,
-                      ]}
-                      onPress={() => openTextEntry("newLabel")}
-                    >
-                      <Text
-                        style={
-                          newLabel
-                            ? styles.textInputValue
-                            : styles.textInputPlaceholder
-                        }
-                        numberOfLines={1}
-                      >
-                        {newLabel || "Custom timer"}
-                      </Text>
-                    </Pressable>
                   </View>
-                  <View style={styles.colorRow}>
-                    <Text style={styles.colorLabel}>Set Time</Text>
-                    <Pressable
-                      style={styles.timeTriggerBtn}
-                      onPress={() =>
-                        openDurationPicker(
-                          "newDuration",
-                          getNewDurationSeconds(),
-                        )
-                      }
-                    >
-                      <Text
-                        style={styles.timeTriggerLabel}
-                        numberOfLines={1}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.75}
-                      >
-                        {formatSeconds(getNewDurationSeconds())}
-                      </Text>
-                    </Pressable>
-                  </View>
-                  <View style={styles.colorRow}>
-                    <Text style={styles.colorLabel}>Warning At</Text>
-                    <Pressable
-                      style={styles.timeTriggerBtn}
-                      onPress={() =>
-                        openDurationPicker("newWarning", getNewWarningSeconds())
-                      }
-                    >
-                      <Text
-                        style={styles.timeTriggerLabel}
-                        numberOfLines={1}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.75}
-                      >
-                        {formatClockMinutesSeconds(getNewWarningSeconds())}
-                      </Text>
-                    </Pressable>
-                  </View>
-                  <View style={styles.colorRow}>
-                    <Text style={styles.colorLabel}>Fill Motion</Text>
-                    <View style={styles.fillBehaviorButtons}>
-                      <Pressable
-                        style={[
-                          styles.actionBtn,
-                          styles.fillBehaviorBtn,
-                          newFillBehavior === "tick"
-                            ? styles.actionBtnActive
-                            : null,
-                        ]}
-                        onPress={() => setNewFillBehavior("tick")}
-                      >
-                        <Text
-                          style={styles.fillBehaviorLabel}
-                          numberOfLines={1}
+                  {showAddPresetForm ? (
+                    <View style={styles.colorPanel}>
+                      <View style={styles.colorRow}>
+                        <Text style={styles.colorLabel}>Name</Text>
+                        <Pressable
+                          style={[
+                            styles.colorInput,
+                            styles.flexInput,
+                            styles.textInputTrigger,
+                          ]}
+                          onPress={() => openTextEntry("newLabel")}
                         >
-                          Tick
-                        </Text>
-                      </Pressable>
-                      <Pressable
-                        style={[
-                          styles.actionBtn,
-                          styles.fillBehaviorBtn,
-                          newFillBehavior === "smooth"
-                            ? styles.actionBtnActive
-                            : null,
-                        ]}
-                        onPress={() => setNewFillBehavior("smooth")}
-                      >
-                        <Text
-                          style={styles.fillBehaviorLabel}
-                          numberOfLines={1}
+                          <Text
+                            style={
+                              newLabel
+                                ? styles.textInputValue
+                                : styles.textInputPlaceholder
+                            }
+                            numberOfLines={1}
+                          >
+                            {newLabel || "Custom timer"}
+                          </Text>
+                        </Pressable>
+                      </View>
+                      <View style={styles.colorRow}>
+                        <Text style={styles.colorLabel}>Set Time</Text>
+                        <Pressable
+                          style={styles.timeTriggerBtn}
+                          onPress={() =>
+                            openDurationPicker(
+                              "newDuration",
+                              getNewDurationSeconds(),
+                            )
+                          }
                         >
-                          Smooth
-                        </Text>
-                      </Pressable>
+                          <Text
+                            style={styles.timeTriggerLabel}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.75}
+                          >
+                            {formatSeconds(getNewDurationSeconds())}
+                          </Text>
+                        </Pressable>
+                      </View>
+                      <View style={styles.colorRow}>
+                        <Text style={styles.colorLabel}>Warning At</Text>
+                        <Pressable
+                          style={styles.timeTriggerBtn}
+                          onPress={() =>
+                            openDurationPicker(
+                              "newWarning",
+                              getNewWarningSeconds(),
+                            )
+                          }
+                        >
+                          <Text
+                            style={styles.timeTriggerLabel}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.75}
+                          >
+                            {formatClockMinutesSeconds(getNewWarningSeconds())}
+                          </Text>
+                        </Pressable>
+                      </View>
+                      <View style={styles.colorRow}>
+                        <Text style={styles.colorLabel}>Fill Motion</Text>
+                        <View style={styles.fillBehaviorButtons}>
+                          <Pressable
+                            style={[
+                              styles.actionBtn,
+                              styles.fillBehaviorBtn,
+                              newFillBehavior === "tick"
+                                ? styles.actionBtnActive
+                                : null,
+                            ]}
+                            onPress={() => setNewFillBehavior("tick")}
+                          >
+                            <Text
+                              style={styles.fillBehaviorLabel}
+                              numberOfLines={1}
+                            >
+                              Tick
+                            </Text>
+                          </Pressable>
+                          <Pressable
+                            style={[
+                              styles.actionBtn,
+                              styles.fillBehaviorBtn,
+                              newFillBehavior === "smooth"
+                                ? styles.actionBtnActive
+                                : null,
+                            ]}
+                            onPress={() => setNewFillBehavior("smooth")}
+                          >
+                            <Text
+                              style={styles.fillBehaviorLabel}
+                              numberOfLines={1}
+                            >
+                              Smooth
+                            </Text>
+                          </Pressable>
+                        </View>
+                      </View>
+                      <View style={styles.colorRow}>
+                        <Text style={styles.colorLabel}>Primary Color</Text>
+                        <Pressable
+                          style={styles.colorPickerTrigger}
+                          onPress={() => openColorPicker("newPrimary")}
+                        >
+                          <View
+                            style={[
+                              styles.colorSwatch,
+                              {backgroundColor: newPrimaryColor},
+                            ]}
+                          />
+                          <Text
+                            style={styles.colorPickerValue}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.75}
+                          >
+                            {newPrimaryColor.toUpperCase()}
+                          </Text>
+                        </Pressable>
+                      </View>
+                      <View style={styles.colorRow}>
+                        <Text style={styles.colorLabel}>Warning Color</Text>
+                        <Pressable
+                          style={styles.colorPickerTrigger}
+                          onPress={() => openColorPicker("newSecondary")}
+                        >
+                          <View
+                            style={[
+                              styles.colorSwatch,
+                              {backgroundColor: newSecondaryColor},
+                            ]}
+                          />
+                          <Text
+                            style={styles.colorPickerValue}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.75}
+                          >
+                            {newSecondaryColor.toUpperCase()}
+                          </Text>
+                        </Pressable>
+                      </View>
+                      <View style={styles.newPresetActions}>
+                        <ActionButton
+                          label="Cancel"
+                          onPress={() => setShowAddPresetForm(false)}
+                          variant="danger"
+                        />
+                        <ActionButton
+                          label="Save Timer"
+                          onPress={onAddPreset}
+                          variant="primary"
+                        />
+                      </View>
                     </View>
-                  </View>
-                  <View style={styles.colorRow}>
-                    <Text style={styles.colorLabel}>Primary Color</Text>
-                    <Pressable
-                      style={styles.colorPickerTrigger}
-                      onPress={() => openColorPicker("newPrimary")}
-                    >
-                      <View
-                        style={[
-                          styles.colorSwatch,
-                          {backgroundColor: newPrimaryColor},
-                        ]}
+                  ) : null}
+                  <View
+                    style={[
+                      styles.presetPanel,
+                      {
+                        height: presetPanelHeight,
+                        maxHeight: presetPanelMaxHeight,
+                      },
+                    ]}
+                  >
+                    {showSettings ? (
+                      <SettingsPanel
+                        preset={preset}
+                        fillBehavior={fillBehavior}
+                        onUpdatePreset={updateSelectedPreset}
+                        onOpenDurationPicker={() =>
+                          openDurationPicker(
+                            "presetWarning",
+                            preset.warningSeconds,
+                          )
+                        }
+                        onOpenColorPicker={openColorPicker}
+                        formatClockMinutesSeconds={formatClockMinutesSeconds}
                       />
-                      <Text
-                        style={styles.colorPickerValue}
-                        numberOfLines={1}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.75}
-                      >
-                        {newPrimaryColor.toUpperCase()}
-                      </Text>
-                    </Pressable>
-                  </View>
-                  <View style={styles.colorRow}>
-                    <Text style={styles.colorLabel}>Warning Color</Text>
-                    <Pressable
-                      style={styles.colorPickerTrigger}
-                      onPress={() => openColorPicker("newSecondary")}
-                    >
-                      <View
-                        style={[
-                          styles.colorSwatch,
-                          {backgroundColor: newSecondaryColor},
-                        ]}
+                    ) : (
+                      <TimerListPanel
+                        presets={presets}
+                        activePresetId={preset.id}
+                        onToggleAddForm={() => {
+                          setShowAddPresetForm((current) => !current);
+                          setShowSettings(false);
+                        }}
+                        onRestoreDefaults={onRestoreDefaults}
+                        onSelectPreset={onSelectPreset}
+                        onDeletePreset={onDeletePreset}
+                        getPresetDisplayName={getPresetDisplayName}
+                        formatSeconds={formatSeconds}
                       />
-                      <Text
-                        style={styles.colorPickerValue}
-                        numberOfLines={1}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.75}
-                      >
-                        {newSecondaryColor.toUpperCase()}
-                      </Text>
-                    </Pressable>
-                  </View>
-                  <View style={styles.newPresetActions}>
-                    <ActionButton
-                      label="Cancel"
-                      onPress={() => setShowAddPresetForm(false)}
-                      variant="danger"
-                    />
-                    <ActionButton
-                      label="Save Timer"
-                      onPress={onAddPreset}
-                      variant="primary"
-                    />
+                    )}
                   </View>
                 </View>
-              ) : null}
-
-              {!isFullscreen && (
-                <View
-                  style={[
-                    styles.presetPanel,
-                    {
-                      height: presetPanelHeight,
-                      maxHeight: presetPanelMaxHeight,
-                    },
-                  ]}
-                >
-                  {showSettings ? (
-                    <SettingsPanel
-                      preset={preset}
-                      fillBehavior={fillBehavior}
-                      onUpdatePreset={updateSelectedPreset}
-                      onOpenDurationPicker={() =>
-                        openDurationPicker(
-                          "presetWarning",
-                          preset.warningSeconds,
-                        )
-                      }
-                      onOpenColorPicker={openColorPicker}
-                      formatClockMinutesSeconds={formatClockMinutesSeconds}
-                    />
-                  ) : (
-                    <TimerListPanel
-                      presets={presets}
-                      activePresetId={preset.id}
-                      onToggleAddForm={() => {
-                        setShowAddPresetForm((current) => !current);
-                        setShowSettings(false);
-                      }}
-                      onRestoreDefaults={onRestoreDefaults}
-                      onSelectPreset={onSelectPreset}
-                      onDeletePreset={onDeletePreset}
-                      getPresetDisplayName={getPresetDisplayName}
-                      formatSeconds={formatSeconds}
-                    />
-                  )}
-                </View>
-              )}
-            </View>
+              </>
+            )}
           </>
         )}
 
@@ -2653,7 +3249,7 @@ const styles = StyleSheet.create({
   track: {
     width: "90%",
     alignSelf: "center",
-    height: 64,
+    height: 120,
     backgroundColor: "#2a2a2a",
     borderRadius: 999,
     overflow: "hidden",
@@ -2770,6 +3366,11 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textAlignVertical: "center",
   },
+  colorLabelSm: {
+    fontSize: 13,
+    lineHeight: 22,
+    paddingLeft: 6,
+  },
   colorSwatch: {
     width: 24,
     height: 24,
@@ -2850,13 +3451,14 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   flexInput: {
-    flex: 1,
+    width: 150,
     minWidth: 120,
   },
   newPresetActions: {
     flexDirection: "row",
     justifyContent: "flex-end",
     gap: 8,
+    paddingRight: 15,
   },
   pickerOverlay: {
     flex: 1,
@@ -3216,6 +3818,70 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     marginTop: 20,
   },
+  splitLayoutOuter: {
+    flex: 1,
+    flexDirection: "column",
+    paddingHorizontal: 8,
+    paddingTop: 8,
+  },
+  splitLayout: {
+    flex: 1,
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "stretch",
+  },
+  splitLeft: {
+    flex: 1,
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: 8,
+  },
+  splitTimerArea: {
+    flex: 1,
+    position: "relative",
+  },
+  splitTimerCenter: {
+    ...StyleSheet.absoluteFillObject,
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 4,
+    paddingRight: 82,
+  },
+  splitVerticalControls: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    right: 0,
+    width: 82,
+    flexDirection: "column",
+    gap: 6,
+    justifyContent: "center",
+  },
+  splitVerticalBtn: {
+    width: "100%",
+    minHeight: 42,
+  },
+  splitRight: {
+    flexShrink: 0,
+    flexDirection: "column",
+    borderLeftWidth: 1,
+    borderLeftColor: "#2a2a2a",
+    paddingLeft: 10,
+  },
+  splitActionBtn: {
+    flex: 1,
+    minWidth: 0,
+  },
+  splitRightScroll: {
+    flex: 1,
+  },
+  splitRightScrollContent: {
+    flexGrow: 1,
+  },
+  splitPresetPanel: {
+    flex: 1,
+  },
   presetHeader: {
     paddingHorizontal: 8,
     paddingTop: 8,
@@ -3338,6 +4004,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 6,
+  },
+  portraitFullscreenExitBtn: {
+    position: "absolute",
+    right: 8,
+    zIndex: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 6,
+  },
+  fullscreenTimerToggle: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "600",
+    padding: 4,
+    opacity: 0.85,
+  },
+  fullscreenTimerToggleActive: {
+    textDecorationLine: "line-through",
   },
   landscapeTimerColumn: {
     position: "absolute",
