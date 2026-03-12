@@ -2357,7 +2357,7 @@ const styles = StyleSheet.create({
   track: {
     width: "90%",
     alignSelf: "center",
-    height: 53,
+    height: 64,
     backgroundColor: "#2a2a2a",
     borderRadius: 999,
     overflow: "hidden",
