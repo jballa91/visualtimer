@@ -1813,235 +1813,37 @@ export default function HomeScreen() {
                   <View
                     style={[styles.splitRight, {width: Math.round(width / 3)}]}
                   >
-                    {showAddPresetForm ? (
-                      <ScrollView
-                        style={styles.splitRightScroll}
-                        contentContainerStyle={styles.splitRightScrollContent}
-                        showsVerticalScrollIndicator={false}
-                      >
-                        <View style={styles.colorPanel}>
-                          <View style={styles.colorRow}>
-                            <Text
-                              style={[styles.colorLabel, styles.colorLabelSm]}
-                            >
-                              Name
-                            </Text>
-                            <Pressable
-                              style={[
-                                styles.colorInput,
-                                styles.flexInput,
-                                styles.textInputTrigger,
-                              ]}
-                              onPress={() => openTextEntry("newLabel")}
-                            >
-                              <Text
-                                style={
-                                  newLabel
-                                    ? styles.textInputValue
-                                    : styles.textInputPlaceholder
-                                }
-                                numberOfLines={1}
-                              >
-                                {newLabel || "Custom timer"}
-                              </Text>
-                            </Pressable>
-                          </View>
-                          <View style={styles.colorRow}>
-                            <Text
-                              style={[styles.colorLabel, styles.colorLabelSm]}
-                            >
-                              Set Time
-                            </Text>
-                            <Pressable
-                              style={styles.timeTriggerBtn}
-                              onPress={() =>
-                                openDurationPicker(
-                                  "newDuration",
-                                  getNewDurationSeconds(),
-                                )
-                              }
-                            >
-                              <Text
-                                style={styles.timeTriggerLabel}
-                                numberOfLines={1}
-                                adjustsFontSizeToFit
-                                minimumFontScale={0.75}
-                              >
-                                {formatSeconds(getNewDurationSeconds())}
-                              </Text>
-                            </Pressable>
-                          </View>
-                          <View style={styles.colorRow}>
-                            <Text
-                              style={[styles.colorLabel, styles.colorLabelSm]}
-                            >
-                              Warning At
-                            </Text>
-                            <Pressable
-                              style={styles.timeTriggerBtn}
-                              onPress={() =>
-                                openDurationPicker(
-                                  "newWarning",
-                                  getNewWarningSeconds(),
-                                )
-                              }
-                            >
-                              <Text
-                                style={styles.timeTriggerLabel}
-                                numberOfLines={1}
-                                adjustsFontSizeToFit
-                                minimumFontScale={0.75}
-                              >
-                                {formatClockMinutesSeconds(
-                                  getNewWarningSeconds(),
-                                )}
-                              </Text>
-                            </Pressable>
-                          </View>
-                          <View style={styles.colorRow}>
-                            <Text
-                              style={[styles.colorLabel, styles.colorLabelSm]}
-                            >
-                              Fill Motion
-                            </Text>
-                            <View style={styles.fillBehaviorButtons}>
-                              <Pressable
-                                style={[
-                                  styles.actionBtn,
-                                  styles.fillBehaviorBtn,
-                                  newFillBehavior === "tick"
-                                    ? styles.actionBtnActive
-                                    : null,
-                                ]}
-                                onPress={() => setNewFillBehavior("tick")}
-                              >
-                                <Text
-                                  style={styles.fillBehaviorLabel}
-                                  numberOfLines={1}
-                                >
-                                  Tick
-                                </Text>
-                              </Pressable>
-                              <Pressable
-                                style={[
-                                  styles.actionBtn,
-                                  styles.fillBehaviorBtn,
-                                  newFillBehavior === "smooth"
-                                    ? styles.actionBtnActive
-                                    : null,
-                                ]}
-                                onPress={() => setNewFillBehavior("smooth")}
-                              >
-                                <Text
-                                  style={styles.fillBehaviorLabel}
-                                  numberOfLines={1}
-                                >
-                                  Smooth
-                                </Text>
-                              </Pressable>
-                            </View>
-                          </View>
-                          <View style={styles.colorRow}>
-                            <Text
-                              style={[styles.colorLabel, styles.colorLabelSm]}
-                            >
-                              Primary Color
-                            </Text>
-                            <Pressable
-                              style={styles.colorPickerTrigger}
-                              onPress={() => openColorPicker("newPrimary")}
-                            >
-                              <View
-                                style={[
-                                  styles.colorSwatch,
-                                  {backgroundColor: newPrimaryColor},
-                                ]}
-                              />
-                              <Text
-                                style={styles.colorPickerValue}
-                                numberOfLines={1}
-                                adjustsFontSizeToFit
-                                minimumFontScale={0.75}
-                              >
-                                {newPrimaryColor.toUpperCase()}
-                              </Text>
-                            </Pressable>
-                          </View>
-                          <View style={styles.colorRow}>
-                            <Text
-                              style={[styles.colorLabel, styles.colorLabelSm]}
-                            >
-                              Warning Color
-                            </Text>
-                            <Pressable
-                              style={styles.colorPickerTrigger}
-                              onPress={() => openColorPicker("newSecondary")}
-                            >
-                              <View
-                                style={[
-                                  styles.colorSwatch,
-                                  {backgroundColor: newSecondaryColor},
-                                ]}
-                              />
-                              <Text
-                                style={styles.colorPickerValue}
-                                numberOfLines={1}
-                                adjustsFontSizeToFit
-                                minimumFontScale={0.75}
-                              >
-                                {newSecondaryColor.toUpperCase()}
-                              </Text>
-                            </Pressable>
-                          </View>
-                          <View style={styles.newPresetActions}>
-                            <ActionButton
-                              label="Cancel"
-                              onPress={() => setShowAddPresetForm(false)}
-                              variant="danger"
-                            />
-                            <ActionButton
-                              label="Save Timer"
-                              onPress={onAddPreset}
-                              variant="primary"
-                            />
-                          </View>
-                        </View>
-                      </ScrollView>
-                    ) : (
-                      <View style={styles.splitPresetPanel}>
-                        {showSettings ? (
-                          <SettingsPanel
-                            preset={preset}
-                            fillBehavior={fillBehavior}
-                            onUpdatePreset={updateSelectedPreset}
-                            onOpenDurationPicker={() =>
-                              openDurationPicker(
-                                "presetWarning",
-                                preset.warningSeconds,
-                              )
-                            }
-                            onOpenColorPicker={openColorPicker}
-                            formatClockMinutesSeconds={
-                              formatClockMinutesSeconds
-                            }
-                          />
-                        ) : (
-                          <TimerListPanel
-                            presets={presets}
-                            activePresetId={preset.id}
-                            onToggleAddForm={() => {
-                              setShowAddPresetForm((current) => !current);
-                              setShowSettings(false);
-                            }}
-                            onRestoreDefaults={onRestoreDefaults}
-                            onSelectPreset={onSelectPreset}
-                            onDeletePreset={onDeletePreset}
-                            getPresetDisplayName={getPresetDisplayName}
-                            formatSeconds={formatSeconds}
-                          />
-                        )}
-                      </View>
-                    )}
+                    <View style={styles.splitPresetPanel}>
+                      {showSettings ? (
+                        <SettingsPanel
+                          preset={preset}
+                          fillBehavior={fillBehavior}
+                          onUpdatePreset={updateSelectedPreset}
+                          onOpenDurationPicker={() =>
+                            openDurationPicker(
+                              "presetWarning",
+                              preset.warningSeconds,
+                            )
+                          }
+                          onOpenColorPicker={openColorPicker}
+                          formatClockMinutesSeconds={formatClockMinutesSeconds}
+                        />
+                      ) : (
+                        <TimerListPanel
+                          presets={presets}
+                          activePresetId={preset.id}
+                          onToggleAddForm={() => {
+                            setShowAddPresetForm((current) => !current);
+                            setShowSettings(false);
+                          }}
+                          onRestoreDefaults={onRestoreDefaults}
+                          onSelectPreset={onSelectPreset}
+                          onDeletePreset={onDeletePreset}
+                          getPresetDisplayName={getPresetDisplayName}
+                          formatSeconds={formatSeconds}
+                        />
+                      )}
+                    </View>
                   </View>
                 </View>
               </View>
@@ -2217,8 +2019,259 @@ export default function HomeScreen() {
                       <MaterialIcons name="settings" size={20} color="#fff" />
                     </Pressable>
                   </View>
-                  {showAddPresetForm ? (
-                    <View style={styles.colorPanel}>
+                  <View
+                    style={[
+                      styles.presetPanel,
+                      {
+                        height: presetPanelHeight,
+                        maxHeight: presetPanelMaxHeight,
+                      },
+                    ]}
+                  >
+                    {showSettings ? (
+                      <SettingsPanel
+                        preset={preset}
+                        fillBehavior={fillBehavior}
+                        onUpdatePreset={updateSelectedPreset}
+                        onOpenDurationPicker={() =>
+                          openDurationPicker(
+                            "presetWarning",
+                            preset.warningSeconds,
+                          )
+                        }
+                        onOpenColorPicker={openColorPicker}
+                        formatClockMinutesSeconds={formatClockMinutesSeconds}
+                      />
+                    ) : (
+                      <TimerListPanel
+                        presets={presets}
+                        activePresetId={preset.id}
+                        onToggleAddForm={() => {
+                          setShowAddPresetForm((current) => !current);
+                          setShowSettings(false);
+                        }}
+                        onRestoreDefaults={onRestoreDefaults}
+                        onSelectPreset={onSelectPreset}
+                        onDeletePreset={onDeletePreset}
+                        getPresetDisplayName={getPresetDisplayName}
+                        formatSeconds={formatSeconds}
+                      />
+                    )}
+                  </View>
+                </View>
+              </>
+            )}
+          </>
+        )}
+
+        {showAddPresetForm ? (
+          <Modal
+            visible
+            transparent
+            animationType="fade"
+            supportedOrientations={[
+              "portrait",
+              "portrait-upside-down",
+              "landscape",
+              "landscape-left",
+              "landscape-right",
+            ]}
+            onRequestClose={() => setShowAddPresetForm(false)}
+          >
+            <View style={styles.visualModeModalOverlay}>
+              <View
+                style={[
+                  styles.paletteModalCard,
+                  isLandscape && {maxWidth: 600},
+                ]}
+              >
+                <ScrollView
+                  style={{maxHeight: height * 0.8}}
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                >
+                  {isLandscape ? (
+                    <View style={{flexDirection: "row", gap: 8}}>
+                      <View style={{flex: 1, gap: 6}}>
+                        <View style={styles.colorRow}>
+                          <Text
+                            style={[styles.colorLabel, styles.colorLabelSm]}
+                          >
+                            Name
+                          </Text>
+                          <Pressable
+                            style={[
+                              styles.colorInput,
+                              styles.flexInput,
+                              styles.textInputTrigger,
+                            ]}
+                            onPress={() => openTextEntry("newLabel")}
+                          >
+                            <Text
+                              style={
+                                newLabel
+                                  ? styles.textInputValue
+                                  : styles.textInputPlaceholder
+                              }
+                              numberOfLines={1}
+                            >
+                              {newLabel || "Custom timer"}
+                            </Text>
+                          </Pressable>
+                        </View>
+                        <View style={styles.colorRow}>
+                          <Text
+                            style={[styles.colorLabel, styles.colorLabelSm]}
+                          >
+                            Set Time
+                          </Text>
+                          <Pressable
+                            style={styles.timeTriggerBtn}
+                            onPress={() =>
+                              openDurationPicker(
+                                "newDuration",
+                                getNewDurationSeconds(),
+                              )
+                            }
+                          >
+                            <Text
+                              style={styles.timeTriggerLabel}
+                              numberOfLines={1}
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                            >
+                              {formatSeconds(getNewDurationSeconds())}
+                            </Text>
+                          </Pressable>
+                        </View>
+                        <View style={styles.colorRow}>
+                          <Text
+                            style={[styles.colorLabel, styles.colorLabelSm]}
+                          >
+                            Warning At
+                          </Text>
+                          <Pressable
+                            style={styles.timeTriggerBtn}
+                            onPress={() =>
+                              openDurationPicker(
+                                "newWarning",
+                                getNewWarningSeconds(),
+                              )
+                            }
+                          >
+                            <Text
+                              style={styles.timeTriggerLabel}
+                              numberOfLines={1}
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                            >
+                              {formatClockMinutesSeconds(
+                                getNewWarningSeconds(),
+                              )}
+                            </Text>
+                          </Pressable>
+                        </View>
+                      </View>
+                      <View style={{flex: 1, gap: 6}}>
+                        <View style={styles.colorRow}>
+                          <Text
+                            style={[styles.colorLabel, styles.colorLabelSm]}
+                          >
+                            Fill Motion
+                          </Text>
+                          <View style={styles.fillBehaviorButtons}>
+                            <Pressable
+                              style={[
+                                styles.actionBtn,
+                                styles.fillBehaviorBtn,
+                                newFillBehavior === "tick"
+                                  ? styles.actionBtnActive
+                                  : null,
+                              ]}
+                              onPress={() => setNewFillBehavior("tick")}
+                            >
+                              <Text
+                                style={styles.fillBehaviorLabel}
+                                numberOfLines={1}
+                              >
+                                Tick
+                              </Text>
+                            </Pressable>
+                            <Pressable
+                              style={[
+                                styles.actionBtn,
+                                styles.fillBehaviorBtn,
+                                newFillBehavior === "smooth"
+                                  ? styles.actionBtnActive
+                                  : null,
+                              ]}
+                              onPress={() => setNewFillBehavior("smooth")}
+                            >
+                              <Text
+                                style={styles.fillBehaviorLabel}
+                                numberOfLines={1}
+                              >
+                                Smooth
+                              </Text>
+                            </Pressable>
+                          </View>
+                        </View>
+                        <View style={styles.colorRow}>
+                          <Text
+                            style={[styles.colorLabel, styles.colorLabelSm]}
+                          >
+                            Primary Color
+                          </Text>
+                          <Pressable
+                            style={styles.colorPickerTrigger}
+                            onPress={() => openColorPicker("newPrimary")}
+                          >
+                            <View
+                              style={[
+                                styles.colorSwatch,
+                                {backgroundColor: newPrimaryColor},
+                              ]}
+                            />
+                            <Text
+                              style={styles.colorPickerValue}
+                              numberOfLines={1}
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                            >
+                              {newPrimaryColor.toUpperCase()}
+                            </Text>
+                          </Pressable>
+                        </View>
+                        <View style={styles.colorRow}>
+                          <Text
+                            style={[styles.colorLabel, styles.colorLabelSm]}
+                          >
+                            Warning Color
+                          </Text>
+                          <Pressable
+                            style={styles.colorPickerTrigger}
+                            onPress={() => openColorPicker("newSecondary")}
+                          >
+                            <View
+                              style={[
+                                styles.colorSwatch,
+                                {backgroundColor: newSecondaryColor},
+                              ]}
+                            />
+                            <Text
+                              style={styles.colorPickerValue}
+                              numberOfLines={1}
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.75}
+                            >
+                              {newSecondaryColor.toUpperCase()}
+                            </Text>
+                          </Pressable>
+                        </View>
+                      </View>
+                    </View>
+                  ) : (
+                    <View style={{gap: 8}}>
                       <View style={styles.colorRow}>
                         <Text style={styles.colorLabel}>Name</Text>
                         <Pressable
@@ -2366,64 +2419,454 @@ export default function HomeScreen() {
                           </Text>
                         </Pressable>
                       </View>
-                      <View style={styles.newPresetActions}>
-                        <ActionButton
-                          label="Cancel"
-                          onPress={() => setShowAddPresetForm(false)}
-                          variant="danger"
+                    </View>
+                  )}
+                  <View style={[styles.newPresetActions]}>
+                    <ActionButton
+                      label="Cancel"
+                      onPress={() => setShowAddPresetForm(false)}
+                      variant="danger"
+                    />
+                    <ActionButton
+                      label="Save Timer"
+                      onPress={onAddPreset}
+                      variant="primary"
+                    />
+                  </View>
+                </ScrollView>
+              </View>
+              {/* Inline sub-pickers – rendered as absolute Views inside this Modal
+                  to avoid iOS "already presenting" error with stacked Modals */}
+              {activeDurationPickerTarget ? (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: "rgba(0,0,0,0.45)",
+                    justifyContent: "flex-end",
+                  }}
+                >
+                  <View style={styles.pickerSheet}>
+                    <View style={styles.pickerToolbar}>
+                      <Pressable
+                        onPress={() => setActiveDurationPickerTarget(null)}
+                      >
+                        <Text
+                          style={[
+                            styles.pickerToolbarBtn,
+                            styles.cancelTextBtn,
+                          ]}
+                        >
+                          Close
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => {
+                          applyDurationPickerSelection();
+                          setActiveDurationPickerTarget(null);
+                        }}
+                      >
+                        <Text
+                          style={[styles.pickerToolbarBtn, styles.saveTextBtn]}
+                        >
+                          Done
+                        </Text>
+                      </Pressable>
+                    </View>
+                    <View style={styles.durationPickerRow}>
+                      {activeDurationPickerTarget === "newDuration" ? (
+                        <View style={styles.durationPickerColumn}>
+                          <Text style={styles.durationPickerLabel}>Hours</Text>
+                          <Picker
+                            selectedValue={pickerHours}
+                            onValueChange={(value) =>
+                              setPickerHours(String(value))
+                            }
+                            style={styles.durationPickerWheel}
+                            dropdownIconColor="#fff"
+                          >
+                            {HOUR_OPTIONS.map((option) => (
+                              <Picker.Item
+                                key={`fi-dur-h-${option}`}
+                                label={option}
+                                value={option}
+                              />
+                            ))}
+                          </Picker>
+                        </View>
+                      ) : null}
+                      <View style={styles.durationPickerColumn}>
+                        <Text style={styles.durationPickerLabel}>Minutes</Text>
+                        <Picker
+                          selectedValue={pickerMinutes}
+                          onValueChange={(value) =>
+                            setPickerMinutes(String(value))
+                          }
+                          style={styles.durationPickerWheel}
+                          dropdownIconColor="#fff"
+                        >
+                          {activeDurationPickerTarget === "newDuration"
+                            ? MINUTE_OPTIONS.map((option) => (
+                                <Picker.Item
+                                  key={`fi-dur-m-${option}`}
+                                  label={option.padStart(2, "0")}
+                                  value={option}
+                                />
+                              ))
+                            : Array.from(
+                                {
+                                  length:
+                                    Math.floor(getNewDurationSeconds() / 60) +
+                                    1,
+                                },
+                                (_, index) => (
+                                  <Picker.Item
+                                    key={`fi-dur-m-${index}`}
+                                    label={String(index).padStart(2, "0")}
+                                    value={String(index)}
+                                  />
+                                ),
+                              )}
+                        </Picker>
+                      </View>
+                      <View style={styles.durationPickerColumn}>
+                        <Text style={styles.durationPickerLabel}>Seconds</Text>
+                        <Picker
+                          selectedValue={pickerSeconds}
+                          onValueChange={(value) =>
+                            setPickerSeconds(String(value))
+                          }
+                          style={styles.durationPickerWheel}
+                          dropdownIconColor="#fff"
+                        >
+                          {SECOND_OPTIONS.map((option) => (
+                            <Picker.Item
+                              key={`fi-dur-s-${option}`}
+                              label={option.padStart(2, "0")}
+                              value={option}
+                            />
+                          ))}
+                        </Picker>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              ) : null}
+              {activeColorPickerTarget ? (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: "rgba(0,0,0,0.45)",
+                    justifyContent: "flex-end",
+                  }}
+                >
+                  <View
+                    style={[
+                      styles.pickerSheet,
+                      colorPickerSheetHeight
+                        ? {height: colorPickerSheetHeight}
+                        : null,
+                    ]}
+                    onLayout={(event) => {
+                      if (colorPickerSheetHeight) {
+                        return;
+                      }
+                      setColorPickerSheetHeight(
+                        event.nativeEvent.layout.height,
+                      );
+                    }}
+                  >
+                    <View style={styles.pickerToolbar}>
+                      <Pressable
+                        onPress={() => {
+                          setActiveColorPickerTarget(null);
+                          setShowCustomColorInput(false);
+                          setShowColorDeleteMode(false);
+                          setShowPalettePicker(false);
+                          setColorPickerSheetHeight(null);
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.pickerToolbarBtn,
+                            styles.cancelTextBtn,
+                          ]}
+                        >
+                          Close
+                        </Text>
+                      </Pressable>
+                      <Text style={styles.colorPickerTitle}>Pick Color</Text>
+                      <Pressable
+                        style={[
+                          styles.colorPickerDeleteToggle,
+                          showColorDeleteMode
+                            ? styles.colorPickerDeleteToggleActive
+                            : null,
+                        ]}
+                        onPress={() =>
+                          setShowColorDeleteMode((current) => !current)
+                        }
+                      >
+                        <MaterialIcons
+                          name="delete"
+                          size={20}
+                          color={showColorDeleteMode ? "#f28b96" : "#fff"}
                         />
-                        <ActionButton
-                          label="Save Timer"
-                          onPress={onAddPreset}
-                          variant="primary"
-                        />
+                      </Pressable>
+                    </View>
+                    <View
+                      style={[
+                        styles.colorPickerGrid,
+                        styles.colorPickerGridTopRow,
+                      ]}
+                    >
+                      {visibleCustomColors.map((color) => {
+                        const isActive = getActiveColorValue() === color;
+                        return (
+                          <Pressable
+                            key={`fi-cus-${color}`}
+                            style={[
+                              styles.colorPickerSwatch,
+                              {backgroundColor: color},
+                              isActive ? styles.colorPickerSwatchActive : null,
+                            ]}
+                            onPress={() => onPaletteColorPress(color)}
+                          >
+                            {showColorDeleteMode ? (
+                              <View style={styles.colorPickerDeleteBadge}>
+                                <Text style={styles.colorPickerDeleteBadgeText}>
+                                  ✕
+                                </Text>
+                              </View>
+                            ) : null}
+                          </Pressable>
+                        );
+                      })}
+                      <Pressable
+                        style={styles.colorPickerCustomBtn}
+                        onPress={() => {
+                          setShowColorDeleteMode(false);
+                          setShowCustomColorInput(true);
+                          openTextEntry("customColor");
+                        }}
+                      >
+                        <Text style={styles.colorPickerCustomBtnText}>
+                          Custom...
+                        </Text>
+                      </Pressable>
+                    </View>
+                    <View style={styles.colorPickerGrid}>
+                      {visibleDefaultPaletteColors.map((color) => {
+                        const isActive = getActiveColorValue() === color;
+                        return (
+                          <Pressable
+                            key={`fi-def-${color}`}
+                            style={[
+                              styles.colorPickerSwatch,
+                              {backgroundColor: color},
+                              isActive ? styles.colorPickerSwatchActive : null,
+                            ]}
+                            onPress={() => onPaletteColorPress(color)}
+                          >
+                            {showColorDeleteMode ? (
+                              <View style={styles.colorPickerDeleteBadge}>
+                                <Text style={styles.colorPickerDeleteBadgeText}>
+                                  ✕
+                                </Text>
+                              </View>
+                            ) : null}
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <View style={styles.colorPickerActionsRow}>
+                      <Pressable
+                        style={styles.colorPickerRestoreBtn}
+                        onPress={restoreDefaultPalette}
+                      >
+                        <Text style={styles.colorPickerRestoreBtnText}>
+                          Restore Default Palette
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        style={styles.colorPickerRestoreBtn}
+                        onPress={() => setShowPalettePicker(true)}
+                      >
+                        <Text style={styles.colorPickerRestoreBtnText}>
+                          Select Default Pallette
+                        </Text>
+                      </Pressable>
+                    </View>
+                    {showCustomColorInput ? (
+                      <View style={styles.inlineModalOverlay}>
+                        <View style={styles.inlineModalCard}>
+                          <Text style={styles.inlineModalTitle}>
+                            Custom Color
+                          </Text>
+                          <Pressable
+                            style={[
+                              styles.customColorInput,
+                              styles.textInputTrigger,
+                            ]}
+                            onPress={() => openTextEntry("customColor")}
+                          >
+                            <Text
+                              style={
+                                customColorDraft
+                                  ? styles.textInputValue
+                                  : styles.textInputPlaceholder
+                              }
+                              numberOfLines={1}
+                            >
+                              {customColorDraft || "#RRGGBB"}
+                            </Text>
+                          </Pressable>
+                          <View style={styles.inlineModalActions}>
+                            <Pressable
+                              style={styles.inlineModalCloseBtn}
+                              onPress={() => setShowCustomColorInput(false)}
+                            >
+                              <Text style={styles.inlineModalCloseText}>
+                                Close
+                              </Text>
+                            </Pressable>
+                            <Pressable
+                              style={[
+                                styles.customColorApplyBtn,
+                                !normalizedCustomColor
+                                  ? styles.customColorApplyBtnDisabled
+                                  : null,
+                              ]}
+                              disabled={!normalizedCustomColor}
+                              onPress={() => {
+                                applyCustomColorSelection();
+                                setShowCustomColorInput(false);
+                              }}
+                            >
+                              <Text style={styles.customColorApplyLabel}>
+                                Apply
+                              </Text>
+                            </Pressable>
+                          </View>
+                        </View>
+                      </View>
+                    ) : null}
+                  </View>
+                  {showPalettePicker ? (
+                    <View style={styles.inlineModalOverlay}>
+                      <View style={styles.paletteModalCard}>
+                        <Text style={styles.paletteModalTitle}>
+                          Select Default Pallette
+                        </Text>
+                        <ScrollView
+                          style={styles.paletteModalList}
+                          contentContainerStyle={styles.paletteModalListContent}
+                          showsVerticalScrollIndicator
+                        >
+                          {PALETTE_OPTIONS.map((palette) => (
+                            <Pressable
+                              key={palette.id}
+                              style={[
+                                styles.paletteModalOption,
+                                palette.id === selectedDefaultPaletteId
+                                  ? styles.paletteModalOptionActive
+                                  : null,
+                              ]}
+                              onPress={() => applyDefaultPalette(palette.id)}
+                            >
+                              <Text style={styles.paletteModalOptionText}>
+                                {palette.label}
+                              </Text>
+                            </Pressable>
+                          ))}
+                        </ScrollView>
+                        <Pressable
+                          style={styles.paletteModalCancelBtn}
+                          onPress={() => setShowPalettePicker(false)}
+                        >
+                          <Text style={styles.paletteModalCancelText}>
+                            Close
+                          </Text>
+                        </Pressable>
                       </View>
                     </View>
                   ) : null}
+                </View>
+              ) : null}
+              {activeTextEntryTarget ? (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: "rgba(0,0,0,0.45)",
+                    justifyContent: "flex-end",
+                  }}
+                >
                   <View
                     style={[
-                      styles.presetPanel,
-                      {
-                        height: presetPanelHeight,
-                        maxHeight: presetPanelMaxHeight,
-                      },
+                      styles.textEntryBottomZone,
+                      {paddingBottom: keyboardHeight + 12},
                     ]}
                   >
-                    {showSettings ? (
-                      <SettingsPanel
-                        preset={preset}
-                        fillBehavior={fillBehavior}
-                        onUpdatePreset={updateSelectedPreset}
-                        onOpenDurationPicker={() =>
-                          openDurationPicker(
-                            "presetWarning",
-                            preset.warningSeconds,
-                          )
+                    <View style={styles.textEntryCard}>
+                      <Text style={styles.textEntryTitle}>
+                        {activeTextEntryTarget === "newLabel"
+                          ? "Timer Name"
+                          : "Custom Color"}
+                      </Text>
+                      <TextInput
+                        ref={textEntryInputRef}
+                        value={textEntryDraft}
+                        onChangeText={setTextEntryDraft}
+                        autoCapitalize={
+                          activeTextEntryTarget === "newLabel"
+                            ? "words"
+                            : "characters"
                         }
-                        onOpenColorPicker={openColorPicker}
-                        formatClockMinutesSeconds={formatClockMinutesSeconds}
+                        autoCorrect={false}
+                        placeholder={
+                          activeTextEntryTarget === "newLabel"
+                            ? "Custom timer"
+                            : "#RRGGBB"
+                        }
+                        placeholderTextColor="#8a8a8a"
+                        style={styles.textEntryInput}
+                        autoFocus
+                        returnKeyType="done"
+                        blurOnSubmit
+                        onSubmitEditing={submitTextEntry}
                       />
-                    ) : (
-                      <TimerListPanel
-                        presets={presets}
-                        activePresetId={preset.id}
-                        onToggleAddForm={() => {
-                          setShowAddPresetForm((current) => !current);
-                          setShowSettings(false);
-                        }}
-                        onRestoreDefaults={onRestoreDefaults}
-                        onSelectPreset={onSelectPreset}
-                        onDeletePreset={onDeletePreset}
-                        getPresetDisplayName={getPresetDisplayName}
-                        formatSeconds={formatSeconds}
-                      />
-                    )}
+                      <View style={styles.textEntryActions}>
+                        <Pressable
+                          style={styles.textEntryCancelBtn}
+                          onPress={closeTextEntry}
+                        >
+                          <Text style={styles.textEntryCancelText}>Cancel</Text>
+                        </Pressable>
+                        <Pressable
+                          style={styles.textEntrySubmitBtn}
+                          onPress={submitTextEntry}
+                        >
+                          <Text style={styles.textEntrySubmitText}>Submit</Text>
+                        </Pressable>
+                      </View>
+                    </View>
                   </View>
                 </View>
-              </>
-            )}
-          </>
-        )}
+              ) : null}
+            </View>
+          </Modal>
+        ) : null}
 
         {showVisualModePicker ? (
           <Modal
@@ -2500,11 +2943,18 @@ export default function HomeScreen() {
           </Modal>
         ) : null}
 
-        {activeDurationPickerTarget ? (
+        {activeDurationPickerTarget && !showAddPresetForm ? (
           <Modal
             visible
             transparent
             animationType="slide"
+            supportedOrientations={[
+              "portrait",
+              "portrait-upside-down",
+              "landscape",
+              "landscape-left",
+              "landscape-right",
+            ]}
             onRequestClose={() => setActiveDurationPickerTarget(null)}
           >
             <View style={styles.pickerOverlay}>
@@ -2608,11 +3058,18 @@ export default function HomeScreen() {
           </Modal>
         ) : null}
 
-        {activeColorPickerTarget ? (
+        {activeColorPickerTarget && !showAddPresetForm ? (
           <Modal
             visible
             transparent
             animationType="slide"
+            supportedOrientations={[
+              "portrait",
+              "portrait-upside-down",
+              "landscape",
+              "landscape-left",
+              "landscape-right",
+            ]}
             onRequestClose={() => {
               setActiveColorPickerTarget(null);
               setShowCustomColorInput(false);
@@ -2844,11 +3301,18 @@ export default function HomeScreen() {
           </Modal>
         ) : null}
 
-        {activeTextEntryTarget ? (
+        {activeTextEntryTarget && !showAddPresetForm ? (
           <Modal
             visible
             transparent
             animationType="fade"
+            supportedOrientations={[
+              "portrait",
+              "portrait-upside-down",
+              "landscape",
+              "landscape-left",
+              "landscape-right",
+            ]}
             onRequestClose={closeTextEntry}
           >
             <View style={styles.textEntryOverlay}>
@@ -3404,7 +3868,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: "#252525",
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 10,
     minWidth: 98,
   },
   textInputTrigger: {
@@ -3459,6 +3923,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     gap: 8,
     paddingRight: 15,
+    marginTop: 8,
   },
   pickerOverlay: {
     flex: 1,
@@ -3850,13 +4315,14 @@ const styles = StyleSheet.create({
   },
   splitVerticalControls: {
     position: "absolute",
-    top: 0,
-    bottom: 0,
     right: 0,
+    bottom: 0,
     width: 82,
     flexDirection: "column",
     gap: 6,
-    justifyContent: "center",
+    justifyContent: "flex-end",
+    alignItems: "flex-end",
+    padding: 16,
   },
   splitVerticalBtn: {
     width: "100%",
