@@ -1,6 +1,7 @@
 import {View, Text, Pressable, StyleSheet, ScrollView} from "react-native";
 import {MaterialIcons} from "@expo/vector-icons";
 import type {TimerPreset} from "@visualtimer/shared";
+import {colors, radius} from "../constants/theme";
 
 interface TimerListPanelProps {
   presets: TimerPreset[];
@@ -86,29 +87,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingTop: 8,
     paddingBottom: 8,
-    backgroundColor: "#111",
+    backgroundColor: colors.appBg,
   },
   addBtn: {
-    backgroundColor: "#252525",
-    borderColor: "#444",
+    backgroundColor: colors.surfaceElevated,
+    borderColor: colors.borderMuted,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 8,
     marginBottom: 8,
   },
   restoreBtn: {
-    backgroundColor: "#252525",
-    borderColor: "#444",
+    backgroundColor: colors.surfaceElevated,
+    borderColor: colors.borderMuted,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 10,
   },
   restoreBtnText: {
-    color: "#fff",
+    color: colors.text,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -131,25 +132,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    borderColor: "#444",
+    borderColor: colors.borderMuted,
     borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: "#252525",
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceElevated,
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
   btnActive: {
-    borderColor: "#4f9cff",
-    backgroundColor: "#1a3a5a",
+    borderColor: colors.accent,
+    backgroundColor: colors.accentBg,
   },
   name: {
     flex: 1,
-    color: "#fff",
+    color: colors.text,
     fontSize: 15,
     fontWeight: "600",
   },
   duration: {
-    color: "#aaa",
+    color: colors.textFaint,
     fontSize: 13,
     fontWeight: "500",
     minWidth: 50,
@@ -160,9 +161,9 @@ const styles = StyleSheet.create({
     height: 36,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 8,
+    borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: "#444",
-    backgroundColor: "#252525",
+    borderColor: colors.borderMuted,
+    backgroundColor: colors.surfaceElevated,
   },
 });

@@ -1,5 +1,7 @@
 import {View, Text, Pressable, StyleSheet} from "react-native";
 import type {TimerPreset} from "@visualtimer/shared";
+import {formatClockMinutesSeconds} from "../utils/timerFormatting";
+import {colors, radius} from "../constants/theme";
 
 interface SettingsPanelProps {
   preset: TimerPreset;
@@ -7,7 +9,6 @@ interface SettingsPanelProps {
   onUpdatePreset: (updates: Partial<TimerPreset>) => void;
   onOpenDurationPicker: () => void;
   onOpenColorPicker: (target: "presetPrimary" | "presetSecondary") => void;
-  formatClockMinutesSeconds: (seconds: number) => string;
 }
 
 export function SettingsPanel({
@@ -16,7 +17,6 @@ export function SettingsPanel({
   onUpdatePreset,
   onOpenDurationPicker,
   onOpenColorPicker,
-  formatClockMinutesSeconds,
 }: SettingsPanelProps) {
   return (
     <View style={styles.container}>
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   colorLabel: {
-    color: "#fff",
+    color: colors.text,
     fontSize: 15,
     fontWeight: "600",
   },
@@ -139,38 +139,38 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   actionBtn: {
-    borderColor: "#444",
+    borderColor: colors.borderMuted,
     borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: "#252525",
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceElevated,
     paddingVertical: 8,
     paddingHorizontal: 16,
   },
   actionBtnActive: {
-    borderColor: "#4f9cff",
-    backgroundColor: "#1a3a5a",
+    borderColor: colors.accent,
+    backgroundColor: colors.accentBg,
   },
   fillBehaviorBtn: {
     minWidth: 70,
     alignItems: "center",
   },
   fillBehaviorLabel: {
-    color: "#fff",
+    color: colors.text,
     fontSize: 14,
     fontWeight: "600",
   },
   timeTriggerBtn: {
-    borderColor: "#444",
+    borderColor: colors.borderMuted,
     borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: "#252525",
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceElevated,
     paddingVertical: 8,
     paddingHorizontal: 16,
     minWidth: 80,
     alignItems: "center",
   },
   timeTriggerLabel: {
-    color: "#fff",
+    color: colors.text,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -178,10 +178,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    borderColor: "#444",
+    borderColor: colors.borderMuted,
     borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: "#252525",
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceElevated,
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     borderColor: "#666",
   },
   colorPickerValue: {
-    color: "#fff",
+    color: colors.text,
     fontSize: 14,
     fontWeight: "600",
     minWidth: 60,
