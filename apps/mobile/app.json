@@ -7,7 +7,10 @@
     "orientation": "default",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.james.visualtimer"
+      "bundleIdentifier": "com.james.visualtimer",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.james.visualtimer"
