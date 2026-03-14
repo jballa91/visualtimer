@@ -45,12 +45,3 @@ nvm use 20
 npm install
 npm run dev:mobile
 ```
-
-## App Store / Play Store path
-
-The mobile app uses Expo. To ship:
-
-- Install EAS CLI: `npm i -g eas-cli`
-- Configure Expo account: `eas login`
-- Build iOS/Android binaries: `eas build -p ios` and `eas build -p android`
-- Submit builds from EAS dashboard or with `eas submit`
