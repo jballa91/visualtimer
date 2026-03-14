@@ -15,6 +15,12 @@
     "plugins": [
       "expo-router",
       "expo-screen-orientation"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "9ad41b62-e3f4-466d-826d-b93f352a1b86"
+      }
+    }
   }
 }
